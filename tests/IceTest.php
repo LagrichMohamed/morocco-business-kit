@@ -37,3 +37,7 @@ it('rejects a wrong key', function () {
 it('rejects key 00 when the key should be 97', function () {
     expect(Ice::tryFrom('999000090000000'))->toBeNull();
 });
+
+it('rejects an empty company part', function () {
+    expect(Ice::tryFrom('000000000000097'))->toBeNull();
+});

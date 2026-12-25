@@ -31,6 +31,10 @@ class Ice implements Stringable
             return null;
         }
 
+        if (str_starts_with($input, '000000000')) {
+            return null;
+        }
+
         if (CheckKey::for(substr($input, 0, 13)) !== substr($input, 13)) {
             return null;
         }
