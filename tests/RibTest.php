@@ -77,3 +77,14 @@ it('finds the bank', function (string $rib, ?Bank $bank) {
     ['350780000123456789012363', Bank::AlBaridBank],
     'unknown code' => ['999780000123456789012341', null],
 ]);
+
+it('converts to an IBAN', function () {
+    expect(Rib::from('007 780 0001234567890123 96')->iban())->toBe('MA64007780000123456789012396');
+});
+
+it('produces an IBAN that passes the ISO 13616 check', function (string $rib) {
+    $iban = Rib::from($rib)->iban();
+    $rearranged = substr($iban, 4).'2210'.substr($iban, 2, 2);
+
+    expect(bcmod($rearranged, '97'))->toBe('1');
+})->with('well-formed RIB numbers');

@@ -38,6 +38,11 @@ class Rib implements Stringable
         return Bank::tryFrom(substr($this->digits, 0, 3));
     }
 
+    public function iban(): string
+    {
+        return "MA64{$this->digits}";
+    }
+
     public function __toString(): string
     {
         return $this->digits;
