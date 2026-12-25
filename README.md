@@ -8,6 +8,7 @@ Laravel validation and helpers for Moroccan businesses, built for Moroccan devel
 - Validate an ICE or a RIB, with error messages in French, Arabic and English
 - Find the bank of a RIB and convert it to an IBAN
 - Calculate TVA without floats
+- Write an amount in words, in French
 - Let AI agents run the same checks through a local MCP server
 
 ## Installation
@@ -85,6 +86,30 @@ $amount->ttc;  // '1200.00'
 
 Use `TvaRate::Reduced` for 10%. Amounts are strings in dirhams, with a dot and at most two decimals. Anything else, including a negative amount, throws `InvalidTvaAmount`.
 
+For another rate, such as the original rate of an older invoice, or 0% for an exempt line, pass a whole number from 0 to 100:
+
+```php
+$amount = Tva::fromHt('1000.00', 14);
+
+$amount->tva;  // '140.00'
+$amount->ttc;  // '1140.00'
+```
+
+A number outside that range throws `InvalidTvaRate`.
+
+### Write an amount in words
+
+Moroccan invoices customarily end with a line such as "Arrêtée la présente facture à la somme de ...". We found no text that requires it, but accountants usually expect it.
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Dirhams;
+
+Dirhams::inWords('1290.50');
+// 'mille deux cent quatre-vingt-dix dirhams et cinquante centimes'
+```
+
+You get only the amount, so you write the sentence around it. The words are in French, in the traditional spelling, and the `intl` extension is not needed. Amounts are strings with a dot, at most 12 digits before it and two after it. Anything else throws `InvalidDirhamsAmount`.
+
 ## MCP server for AI agents
 
 AI models often get long check key calculations wrong. This package includes a local [MCP](https://modelcontextprotocol.io) server, so an agent that reads your supplier lists or invoices can check each number with real code instead of guessing.
@@ -93,7 +118,7 @@ AI models often get long check key calculations wrong. This package includes a l
 | --- | --- |
 | `check-ice` | Says whether an ICE is well formed, and returns it cleaned |
 | `check-rib` | Says whether a RIB is well formed, and returns the bank name and IBAN |
-| `calculate-tva` | Calculates HT, TVA and TTC from an amount and a rate |
+| `calculate-tva` | Calculates HT, TVA and TTC from an amount, at 20% or 10% |
 
 The server needs [laravel/mcp](https://github.com/laravel/mcp), which is optional:
 
@@ -144,7 +169,9 @@ For a RIB, we found no public service in Morocco that confirms who owns it:
 
 ### This is not tax advice
 
-You choose the TVA rate. The package does not know which rate applies to your product or service. It offers the two rates in force since 1 January 2026: 20% and 10%.
+You choose the TVA rate. The package does not know which rate applies to your product or service. `TvaRate` holds the two rates in force since 1 January 2026: 20% and 10%.
+
+When you pass another rate, check that it is the right one for that invoice. This also goes for a credit note (avoir) for an older invoice.
 
 ### Rounding
 
