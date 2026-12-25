@@ -43,6 +43,16 @@ class Rib implements Stringable
         return "MA64{$this->digits}";
     }
 
+    public function formatted(): string
+    {
+        return implode(' ', [
+            substr($this->digits, 0, 3),
+            substr($this->digits, 3, 3),
+            substr($this->digits, 6, 16),
+            substr($this->digits, 22),
+        ]);
+    }
+
     public function __toString(): string
     {
         return $this->digits;

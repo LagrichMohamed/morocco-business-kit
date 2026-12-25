@@ -88,3 +88,7 @@ it('produces an IBAN that passes the ISO 13616 check', function (string $rib) {
 
     expect(bcmod($rearranged, '97'))->toBe('1');
 })->with('well-formed RIB numbers');
+
+it('formats for display', function () {
+    expect(Rib::from('007780000123456789012396')->formatted())->toBe('007 780 0001234567890123 96');
+});
