@@ -1,6 +1,7 @@
 <?php
 
 use LagrichMohamed\MoroccoBusinessKit\Dirhams;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidDirhamsAmount;
 
 it('writes an amount in words', function (string $amount, string $words) {
     expect(Dirhams::inWords($amount))->toBe($words);
@@ -33,4 +34,21 @@ it('writes an amount in words', function (string $amount, string $words) {
     ['200000000.05', 'deux cents millions de dirhams et cinq centimes'],
     ['1000000000', 'un milliard de dirhams'],
     ['999999999999.99', 'neuf cent quatre-vingt-dix-neuf milliards neuf cent quatre-vingt-dix-neuf millions neuf cent quatre-vingt-dix-neuf mille neuf cent quatre-vingt-dix-neuf dirhams et quatre-vingt-dix-neuf centimes'],
+]);
+
+it('rejects invalid amounts', function (string $amount) {
+    expect(fn () => Dirhams::inWords($amount))->toThrow(InvalidDirhamsAmount::class);
+})->with([
+    'negative' => '-1.00',
+    'three decimals' => '1.005',
+    'comma' => '1250,50',
+    'thousands separator' => '1 250.50',
+    'exponent' => '1e3',
+    'no digits before the dot' => '.50',
+    'no decimals after the dot' => '1.',
+    'trailing newline' => "1.00\n",
+    'empty string' => '',
+    'text' => 'abc',
+    'Arabic-Indic digits' => '١٢',
+    '13 digits before the dot' => '1000000000000',
 ]);

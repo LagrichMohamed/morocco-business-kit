@@ -2,6 +2,7 @@
 
 namespace LagrichMohamed\MoroccoBusinessKit;
 
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidDirhamsAmount;
 use LagrichMohamed\MoroccoBusinessKit\Support\FrenchNumber;
 
 class Dirhams
@@ -24,6 +25,10 @@ class Dirhams
     /** @return array{int, int} */
     protected static function parse(string $amount): array
     {
+        if (! preg_match('/\A\d{1,12}(\.\d{1,2})?\z/', $amount)) {
+            throw InvalidDirhamsAmount::notInDirhams();
+        }
+
         [$dirhams, $centimes] = [...explode('.', $amount), ''];
 
         return [(int) $dirhams, (int) str_pad($centimes, 2, '0')];
