@@ -117,3 +117,55 @@ The package does not log the numbers. Your agent does send what it reads to its 
 ### Laravel Boost
 
 The package also includes a skill for [Laravel Boost](https://laravel.com/docs/boost), so that coding agents know how to use it. Boost offers it when you run `php artisan boost:install`.
+
+## Good to know
+
+### Well formed is not verified
+
+A pass means that the number has the right length and a correct check key. It does not mean that the company or the bank account exists.
+
+### This is not tax advice
+
+You choose the TVA rate. The package does not know which rate applies to your product or service. It offers the two rates in force since 1 January 2026: 20% and 10%.
+
+### Rounding
+
+We found no official rounding rule, so this is ours: round half up, to the centime.
+
+- From HT: TVA is calculated and rounded, then TTC = HT + TVA.
+- From TTC: HT is calculated and rounded, then TVA = TTC - HT.
+
+HT + TVA is therefore always exactly TTC. On an invoice with many lines, rounding each line or only the total can give results that differ by a few centimes. That choice is yours.
+
+### Sources
+
+We found no official text for the ICE and RIB check keys, nor an official list of bank codes. The rules in this package come from public descriptions:
+
+- ICE check key: [mysunday.ma](https://mysunday.ma/outils/verifier-ice)
+- RIB structure and bank codes: [infopratique.ma](https://infopratique.ma/banques/rib-iban/) and [mparsio.com](https://mparsio.com/outils/code-banque)
+- TVA rates: [expertisecomptable.ma](https://www.expertisecomptable.ma/guides/tva-maroc-2026/)
+
+If you know of an official source, please open an issue.
+
+## Testing
+
+```bash
+composer test
+```
+
+## Changelog
+
+See [CHANGELOG](CHANGELOG.md).
+
+## Contributing
+
+See [CONTRIBUTING](CONTRIBUTING.md).
+
+## Credits
+
+- [Mohamed Lagrich](https://github.com/LagrichMohamed)
+- Built from [Spatie's Laravel package template](https://github.com/spatie/package-skeleton-laravel)
+
+## License
+
+The MIT License (MIT). See [LICENSE](LICENSE.md).
