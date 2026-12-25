@@ -1,5 +1,8 @@
 # Morocco Business Kit
 
+[![Tests](https://github.com/LagrichMohamed/morocco-business-kit/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/LagrichMohamed/morocco-business-kit/actions/workflows/run-tests.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE.md)
+
 Laravel validation and helpers for Moroccan businesses, built for Moroccan developers.
 
 - Validate an ICE or a RIB, with error messages in French, Arabic and English
