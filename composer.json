@@ -2,9 +2,13 @@
     "name": "lagrichmohamed/morocco-business-kit",
     "description": "Laravel validation and helpers for Moroccan businesses, built for Moroccan developers",
     "keywords": [
-        "lagrichmohamed",
         "laravel",
-        "morocco-business-kit"
+        "morocco",
+        "ice",
+        "rib",
+        "tva",
+        "validation",
+        "mcp"
     ],
     "homepage": "https://github.com/LagrichMohamed/morocco-business-kit",
     "license": "MIT",
@@ -23,28 +27,19 @@
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
-        "laravel/pint": "^1.14",
-        "nunomaduro/collision": "^8.8",
         "larastan/larastan": "^3.0",
-        "orchestra/testbench": "^11.0.0||^10.0.0",
-        "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-arch": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0",
-        "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
-        "spatie/laravel-ray": "^1.35"
+        "laravel/pint": "^1.14",
+        "orchestra/testbench": "^10.0||^11.0",
+        "pestphp/pest": "^4.0"
     },
     "autoload": {
         "psr-4": {
-            "LagrichMohamed\\MoroccoBusinessKit\\": "src/",
-            "LagrichMohamed\\MoroccoBusinessKit\\Database\\Factories\\": "database/factories/"
+            "LagrichMohamed\\MoroccoBusinessKit\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "LagrichMohamed\\MoroccoBusinessKit\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/"
+            "LagrichMohamed\\MoroccoBusinessKit\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -52,24 +47,19 @@
         "prepare": "@php vendor/bin/testbench package:discover --ansi",
         "analyse": "vendor/bin/phpstan analyse",
         "test": "vendor/bin/pest",
-        "test-coverage": "vendor/bin/pest --coverage",
         "format": "vendor/bin/pint"
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
-            "phpstan/extension-installer": true
+            "pestphp/pest-plugin": true
         }
     },
     "extra": {
         "laravel": {
             "providers": [
                 "LagrichMohamed\\MoroccoBusinessKit\\MoroccoBusinessKitServiceProvider"
-            ],
-            "aliases": {
-                "MoroccoBusinessKit": "LagrichMohamed\\MoroccoBusinessKit\\Facades\\MoroccoBusinessKit"
-            }
+            ]
         }
     },
     "minimum-stability": "dev",
