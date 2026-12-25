@@ -2,7 +2,7 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-12-25
 
 - Validate and clean ICE numbers
 - Validate RIB numbers, find the bank, and convert to an IBAN
