@@ -2,6 +2,8 @@
 
 namespace LagrichMohamed\MoroccoBusinessKit;
 
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaAmount;
+
 class Tva
 {
     protected function __construct(
@@ -42,6 +44,10 @@ class Tva
 
     protected static function toCentimes(string $amount): int
     {
+        if (! preg_match('/\A\d{1,13}(\.\d{1,2})?\z/', $amount)) {
+            throw InvalidTvaAmount::notInDirhams();
+        }
+
         [$dirhams, $centimes] = [...explode('.', $amount), ''];
 
         return (int) ($dirhams.str_pad($centimes, 2, '0'));

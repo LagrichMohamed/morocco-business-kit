@@ -1,5 +1,6 @@
 <?php
 
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaAmount;
 use LagrichMohamed\MoroccoBusinessKit\Tva;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
@@ -45,4 +46,26 @@ it('rounds half up to the centime from TTC', function () {
     $result = Tva::fromTtc('200.00', TvaRate::Standard);
 
     expect([$result->ht, $result->tva, $result->ttc])->toBe(['166.67', '33.33', '200.00']);
+});
+
+it('rejects invalid amounts', function (string $amount) {
+    expect(fn () => Tva::fromHt($amount, TvaRate::Standard))->toThrow(InvalidTvaAmount::class)
+        ->and(fn () => Tva::fromTtc($amount, TvaRate::Standard))->toThrow(InvalidTvaAmount::class);
+})->with([
+    'negative' => '-1.00',
+    'three decimals' => '1.005',
+    'comma' => '1250,50',
+    'thousands separator' => '1 250.50',
+    'exponent' => '1e3',
+    'no decimals after the dot' => '1.',
+    'trailing newline' => "1.00\n",
+    'empty string' => '',
+    'text' => 'abc',
+    'too large for whole centimes' => '99999999999999',
+]);
+
+it('stays exact for the largest accepted amount', function () {
+    $result = Tva::fromHt('9999999999999.99', TvaRate::Standard);
+
+    expect([$result->tva, $result->ttc])->toBe(['2000000000000.00', '11999999999999.99']);
 });
