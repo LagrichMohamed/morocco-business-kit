@@ -86,7 +86,13 @@ it('produces an IBAN that passes the ISO 13616 check', function (string $rib) {
     $iban = Rib::from($rib)->iban();
     $rearranged = substr($iban, 4).'2210'.substr($iban, 2, 2);
 
-    expect(bcmod($rearranged, '97'))->toBe('1');
+    $remainder = array_reduce(
+        str_split($rearranged),
+        fn (int $carry, string $digit) => ($carry * 10 + (int) $digit) % 97,
+        0,
+    );
+
+    expect($remainder)->toBe(1);
 })->with('well-formed RIB numbers');
 
 it('formats for display', function () {
