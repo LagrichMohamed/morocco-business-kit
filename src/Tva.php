@@ -18,6 +18,14 @@ class Tva
         return self::fromCentimes($ht, $tva);
     }
 
+    public static function fromTtc(string $amount, TvaRate $rate): self
+    {
+        $ttc = self::toCentimes($amount);
+        $ht = intdiv($ttc * 100, 100 + $rate->value);
+
+        return self::fromCentimes($ht, $ttc - $ht);
+    }
+
     protected static function fromCentimes(int $ht, int $tva): self
     {
         return new self(
