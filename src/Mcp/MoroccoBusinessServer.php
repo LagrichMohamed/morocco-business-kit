@@ -3,6 +3,7 @@
 namespace LagrichMohamed\MoroccoBusinessKit\Mcp;
 
 use LagrichMohamed\MoroccoBusinessKit\Mcp\Tools\CheckIceTool;
+use LagrichMohamed\MoroccoBusinessKit\Mcp\Tools\CheckRibTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -15,5 +16,6 @@ class MoroccoBusinessServer extends Server
 {
     protected array $tools = [
         CheckIceTool::class,
+        CheckRibTool::class,
     ];
 }
