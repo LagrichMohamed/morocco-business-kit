@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest something new
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What real task would you use it for?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Is there an official source for the rule?
+      description: Add a link if you have one.

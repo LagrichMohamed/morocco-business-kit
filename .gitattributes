@@ -8,3 +8,4 @@
 /phpunit.xml.dist   export-ignore
 /pint.json          export-ignore
 /tests              export-ignore
+/CONTRIBUTING.md    export-ignore
