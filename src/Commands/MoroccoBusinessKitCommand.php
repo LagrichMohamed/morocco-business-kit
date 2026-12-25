@@ -1,12 +1,12 @@
 <?php
 
-namespace VendorName\Skeleton\Commands;
+namespace LagrichMohamed\MoroccoBusinessKit\Commands;
 
 use Illuminate\Console\Command;
 
-class SkeletonCommand extends Command
+class MoroccoBusinessKitCommand extends Command
 {
-    public $signature = 'skeleton';
+    public $signature = 'morocco-business-kit';
 
     public $description = 'My command';
 

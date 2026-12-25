@@ -30,3 +30,8 @@ phpstan.neon
 testbench.yaml
 /docs
 /coverage
+
+# Agent folders
+/.claude
+/.agents
+skills-lock.json
