@@ -1,0 +1,31 @@
+<?php
+
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidIce;
+use LagrichMohamed\MoroccoBusinessKit\Ice;
+
+dataset('well-formed ICE numbers', [
+    'head office' => '999000001000075',
+    'branch 0001' => '999000001000172',
+    'another company' => '999000002000048',
+    'leading zero' => '012345678000016',
+    'key 97' => '999000090000097',
+]);
+
+it('parses well-formed ICE numbers', function (string $ice) {
+    expect((string) Ice::from($ice))->toBe($ice)
+        ->and((string) Ice::tryFrom($ice))->toBe($ice);
+})->with('well-formed ICE numbers');
+
+it('rejects values that are not 15 digits', function (mixed $input) {
+    expect(Ice::tryFrom($input))->toBeNull()
+        ->and(fn () => Ice::from($input))->toThrow(InvalidIce::class);
+})->with([
+    '14 digits' => '99900000100007',
+    '16 digits' => '9990000010000750',
+    'a letter' => '99900000100007A',
+    'a trailing newline' => "999000001000075\n",
+    'Arabic-Indic digits' => '٩٩٩٠٠٠٠٠١٠٠٠٠٧٥',
+    'empty string' => '',
+    'null' => [null],
+    'integer' => 999000001000075,
+]);
