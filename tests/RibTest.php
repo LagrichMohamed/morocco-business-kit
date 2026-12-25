@@ -1,5 +1,6 @@
 <?php
 
+use LagrichMohamed\MoroccoBusinessKit\Bank;
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidRib;
 use LagrichMohamed\MoroccoBusinessKit\Rib;
 
@@ -66,3 +67,13 @@ it('detects every swap of two different neighbouring digits', function () {
     expect($swaps)->not->toBeEmpty()
         ->and(array_filter($swaps, fn (string $swap) => Rib::tryFrom($swap) !== null))->toBeEmpty();
 });
+
+it('finds the bank', function (string $rib, ?Bank $bank) {
+    expect(Rib::from($rib)->bank())->toBe($bank);
+})->with([
+    ['007780000123456789012396', Bank::AttijariwafaBank],
+    ['011780000123456789012386', Bank::BankOfAfrica],
+    ['230780000123456789012372', Bank::CihBank],
+    ['350780000123456789012363', Bank::AlBaridBank],
+    'unknown code' => ['999780000123456789012341', null],
+]);

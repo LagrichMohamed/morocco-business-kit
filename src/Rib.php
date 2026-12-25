@@ -33,6 +33,11 @@ class Rib implements Stringable
         return new self($digits);
     }
 
+    public function bank(): ?Bank
+    {
+        return Bank::tryFrom(substr($this->digits, 0, 3));
+    }
+
     public function __toString(): string
     {
         return $this->digits;
