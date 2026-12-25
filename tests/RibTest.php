@@ -1,5 +1,6 @@
 <?php
 
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidRib;
 use LagrichMohamed\MoroccoBusinessKit\Rib;
 
 dataset('well-formed RIB numbers', [
@@ -21,4 +22,17 @@ it('accepts spaces, dots and hyphens', function (string $input) {
     '007 780 0001234567890123 96',
     '007.780.0001234567890123.96',
     '007-780-0001234567890123-96',
+]);
+
+it('rejects badly formed RIB numbers', function (mixed $input) {
+    expect(Rib::tryFrom($input))->toBeNull()
+        ->and(fn () => Rib::from($input))->toThrow(InvalidRib::class);
+})->with([
+    'wrong key' => '007780000123456789012397',
+    '23 digits' => '00778000012345678901239',
+    '25 digits' => '0077800001234567890123960',
+    'a letter' => '00778000012345678901239A',
+    'empty string' => '',
+    'null' => [null],
+    'integer' => 7780000123456789,
 ]);

@@ -3,6 +3,7 @@
 namespace LagrichMohamed\MoroccoBusinessKit;
 
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidRib;
+use LagrichMohamed\MoroccoBusinessKit\Support\CheckKey;
 use LagrichMohamed\MoroccoBusinessKit\Support\Digits;
 use Stringable;
 
@@ -22,6 +23,10 @@ class Rib implements Stringable
         $digits = Digits::clean($input, length: 24);
 
         if ($digits === null) {
+            return null;
+        }
+
+        if (CheckKey::for(substr($digits, 0, 22)) !== substr($digits, 22)) {
             return null;
         }
 
