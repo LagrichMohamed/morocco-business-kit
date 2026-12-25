@@ -1,13 +1,13 @@
 ---
 name: morocco-business-kit-development
-description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, and calculate TVA with lagrichmohamed/morocco-business-kit. Use when working on forms, imports or invoices that contain an ICE, a RIB or Moroccan TVA.
+description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, calculate TVA, and write dirham amounts in French words with lagrichmohamed/morocco-business-kit. Use when working on forms, imports or invoices that contain an ICE, a RIB, Moroccan TVA or an amount in words.
 ---
 
 # Morocco Business Kit
 
 ## When to use this skill
 
-Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), or calculates Moroccan TVA. Do not write your own check key or TVA calculation.
+Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), calculates Moroccan TVA, or writes a dirham amount in French words. Do not write your own version of these.
 
 ## Validation
 
@@ -59,6 +59,24 @@ $amount->ttc;  // '1200.00'
 ```
 
 Pass amounts as strings, never floats. `TvaRate::Reduced` is 10%. The developer chooses the rate: ask when it is not known.
+
+For another rate, such as the original rate of an older invoice, or 0% for an exempt line, pass a whole number from 0 to 100. Anything else throws `InvalidTvaRate`.
+
+```php
+$amount = Tva::fromHt('1000.00', 14);
+$amount->ttc;  // '1140.00'
+```
+
+## Amount in words
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Dirhams;
+
+Dirhams::inWords('1290.50');
+// 'mille deux cent quatre-vingt-dix dirhams et cinquante centimes'
+```
+
+French only. It returns only the amount, so write the sentence around it, such as "Arrêtée la présente facture à la somme de ...". Pass a string with at most two decimals. Anything else throws `InvalidDirhamsAmount`.
 
 ## Mistakes to avoid
 
