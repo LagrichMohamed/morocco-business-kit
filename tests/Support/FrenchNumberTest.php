@@ -45,3 +45,18 @@ it('writes hundreds and thousands', function (int $number, string $words) {
     [200000, 'deux cent mille'],
     [380200, 'trois cent quatre-vingt mille deux cents'],
 ]);
+
+it('writes millions and milliards', function (int $number, string $words) {
+    expect(FrenchNumber::inWords($number))->toBe($words);
+})->with([
+    [1000000, 'un million'],
+    [1000001, 'un million un'],
+    [1500000, 'un million cinq cent mille'],
+    [2000000, 'deux millions'],
+    [80000000, 'quatre-vingts millions'],
+    [200000000, 'deux cents millions'],
+    [201000000, 'deux cent un millions'],
+    [1000000000, 'un milliard'],
+    [80000000000, 'quatre-vingts milliards'],
+    [999999999999, 'neuf cent quatre-vingt-dix-neuf milliards neuf cent quatre-vingt-dix-neuf millions neuf cent quatre-vingt-dix-neuf mille neuf cent quatre-vingt-dix-neuf'],
+]);

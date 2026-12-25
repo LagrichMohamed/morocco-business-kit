@@ -27,9 +27,24 @@ class FrenchNumber
         }
 
         return implode(' ', array_filter([
-            self::thousands(intdiv($number, 1000)),
+            self::scale(intdiv($number, 1_000_000_000), 'milliard'),
+            self::scale(intdiv($number, 1_000_000) % 1000, 'million'),
+            self::thousands(intdiv($number, 1000) % 1000),
             self::withPluralEnding($number % 1000),
         ]));
+    }
+
+    protected static function scale(int $count, string $name): string
+    {
+        if ($count === 0) {
+            return '';
+        }
+
+        if ($count === 1) {
+            return "un {$name}";
+        }
+
+        return self::withPluralEnding($count)." {$name}s";
     }
 
     protected static function thousands(int $count): string
