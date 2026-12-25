@@ -127,6 +127,21 @@ The package also includes a skill for [Laravel Boost](https://laravel.com/docs/b
 
 A pass means that the number has the right length and a correct check key. It does not mean that the company or the bank account exists.
 
+### How to check for real
+
+The package never makes network requests, so the numbers you check stay in your app. To find out whether a company or an account is real, a person has to look.
+
+For an ICE:
+
+- Search for it on the official portal, [ice.gov.ma](https://www.ice.gov.ma). You search by hand and type a verification code. We found no public API for it.
+- For an important supplier, also ask for the ICE certificate and compare the company name.
+
+For a RIB, we found no public service in Morocco that confirms who owns it:
+
+- Ask for the RIB document issued by the bank.
+- Confirm the number with the person by phone, using a phone number you already have, not one from the same message as the RIB.
+- A small first transfer also helps.
+
 ### This is not tax advice
 
 You choose the TVA rate. The package does not know which rate applies to your product or service. It offers the two rates in force since 1 January 2026: 20% and 10%.
