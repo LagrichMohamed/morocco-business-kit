@@ -12,18 +12,18 @@ class Tva
         public string $ttc,
     ) {}
 
-    public static function fromHt(string $amount, TvaRate $rate): self
+    public static function fromHt(string $amount, TvaRate|int $rate): self
     {
         $ht = self::toCentimes($amount);
-        $tva = self::divideHalfUp($ht * $rate->value, 100);
+        $tva = self::divideHalfUp($ht * self::toPercent($rate), 100);
 
         return self::fromCentimes($ht, $tva);
     }
 
-    public static function fromTtc(string $amount, TvaRate $rate): self
+    public static function fromTtc(string $amount, TvaRate|int $rate): self
     {
         $ttc = self::toCentimes($amount);
-        $ht = self::divideHalfUp($ttc * 100, 100 + $rate->value);
+        $ht = self::divideHalfUp($ttc * 100, 100 + self::toPercent($rate));
 
         return self::fromCentimes($ht, $ttc - $ht);
     }
@@ -40,6 +40,11 @@ class Tva
     protected static function divideHalfUp(int $dividend, int $divisor): int
     {
         return intdiv(2 * $dividend + $divisor, 2 * $divisor);
+    }
+
+    protected static function toPercent(TvaRate|int $rate): int
+    {
+        return $rate instanceof TvaRate ? $rate->value : $rate;
     }
 
     protected static function toCentimes(string $amount): int

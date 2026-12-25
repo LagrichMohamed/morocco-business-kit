@@ -69,3 +69,26 @@ it('stays exact for the largest accepted amount', function () {
 
     expect([$result->tva, $result->ttc])->toBe(['2000000000000.00', '11999999999999.99']);
 });
+
+it('calculates from HT at any whole rate', function (string $amount, int $rate, string $ht, string $tva, string $ttc) {
+    $result = Tva::fromHt($amount, $rate);
+
+    expect([$result->ht, $result->tva, $result->ttc])->toBe([$ht, $tva, $ttc]);
+})->with([
+    ['1000', 14, '1000.00', '140.00', '1140.00'],
+    ['1000', 7, '1000.00', '70.00', '1070.00'],
+    ['99.99', 14, '99.99', '14.00', '113.99'],
+    ['99.99', 16, '99.99', '16.00', '115.99'],
+    ['100', 0, '100.00', '0.00', '100.00'],
+    ['100', 100, '100.00', '100.00', '200.00'],
+]);
+
+it('calculates from TTC at any whole rate', function (string $amount, int $rate, string $ht, string $tva, string $ttc) {
+    $result = Tva::fromTtc($amount, $rate);
+
+    expect([$result->ht, $result->tva, $result->ttc])->toBe([$ht, $tva, $ttc]);
+})->with([
+    ['114', 14, '100.00', '14.00', '114.00'],
+    ['100', 0, '100.00', '0.00', '100.00'],
+    ['200', 100, '100.00', '100.00', '200.00'],
+]);
