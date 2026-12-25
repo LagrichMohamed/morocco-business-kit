@@ -29,3 +29,7 @@ it('rejects values that are not 15 digits', function (mixed $input) {
     'null' => [null],
     'integer' => 999000001000075,
 ]);
+
+it('rejects a wrong key', function () {
+    expect(Ice::tryFrom('999000001000076'))->toBeNull();
+});

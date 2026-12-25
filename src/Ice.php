@@ -3,6 +3,7 @@
 namespace LagrichMohamed\MoroccoBusinessKit;
 
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidIce;
+use LagrichMohamed\MoroccoBusinessKit\Support\CheckKey;
 use Stringable;
 
 class Ice implements Stringable
@@ -27,6 +28,10 @@ class Ice implements Stringable
         }
 
         if (! ctype_digit($input)) {
+            return null;
+        }
+
+        if (CheckKey::for(substr($input, 0, 13)) !== substr($input, 13)) {
             return null;
         }
 
