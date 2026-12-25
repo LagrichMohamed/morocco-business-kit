@@ -1,5 +1,6 @@
 <?php
 
+use LagrichMohamed\MoroccoBusinessKit\Tva;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
 it('has the two rates in force since 1 January 2026', function () {
@@ -7,3 +8,14 @@ it('has the two rates in force since 1 January 2026', function () {
         ->and(TvaRate::Reduced->value)->toBe(10)
         ->and(TvaRate::cases())->toHaveCount(2);
 });
+
+it('calculates from HT', function (string $amount, TvaRate $rate, string $ht, string $tva, string $ttc) {
+    $result = Tva::fromHt($amount, $rate);
+
+    expect([$result->ht, $result->tva, $result->ttc])->toBe([$ht, $tva, $ttc]);
+})->with([
+    ['1000', TvaRate::Standard, '1000.00', '200.00', '1200.00'],
+    ['1000.00', TvaRate::Standard, '1000.00', '200.00', '1200.00'],
+    ['1000.5', TvaRate::Reduced, '1000.50', '100.05', '1100.55'],
+    ['0', TvaRate::Standard, '0.00', '0.00', '0.00'],
+]);
