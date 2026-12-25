@@ -21,11 +21,6 @@ jobs:
         php: ['8.5', '8.4', '8.3']
         laravel: ['13.*', '12.*']
         stability: [prefer-lowest, prefer-stable]
-        include:
-          - laravel: '13.*'
-            testbench: '11.*'
-          - laravel: '12.*'
-            testbench: '10.*'
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }}
 
@@ -41,7 +36,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
+          composer require "laravel/framework:${{ matrix.laravel }}" --dev --no-interaction --no-update
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
       - name: Execute tests
