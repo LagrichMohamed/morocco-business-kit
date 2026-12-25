@@ -9,6 +9,8 @@ class MoroccoBusinessKitServiceProvider extends PackageServiceProvider
 {
     public function configurePackage(Package $package): void
     {
-        $package->name('morocco-business-kit');
+        $package
+            ->name('morocco-business-kit')
+            ->hasTranslations();
     }
 }
