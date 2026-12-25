@@ -36,3 +36,33 @@ it('rejects badly formed RIB numbers', function (mixed $input) {
     'null' => [null],
     'integer' => 7780000123456789,
 ]);
+
+it('detects every single-digit typo', function () {
+    $rib = '007780000123456789012396';
+    $typos = [];
+
+    foreach (str_split($rib) as $position => $digit) {
+        foreach (array_diff(range(0, 9), [(int) $digit]) as $wrongDigit) {
+            $typos[] = substr_replace($rib, (string) $wrongDigit, $position, 1);
+        }
+    }
+
+    expect($typos)->toHaveCount(216)
+        ->and(array_filter($typos, fn (string $typo) => Rib::tryFrom($typo) !== null))->toBeEmpty();
+});
+
+it('detects every swap of two different neighbouring digits', function () {
+    $rib = '007780000123456789012396';
+    $swaps = [];
+
+    foreach (range(0, 22) as $position) {
+        $swapped = substr_replace($rib, strrev(substr($rib, $position, 2)), $position, 2);
+
+        if ($swapped !== $rib) {
+            $swaps[] = $swapped;
+        }
+    }
+
+    expect($swaps)->not->toBeEmpty()
+        ->and(array_filter($swaps, fn (string $swap) => Rib::tryFrom($swap) !== null))->toBeEmpty();
+});
