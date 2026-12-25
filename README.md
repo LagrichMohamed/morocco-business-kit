@@ -1,3 +1,119 @@
 # Morocco Business Kit
 
 Laravel validation and helpers for Moroccan businesses, built for Moroccan developers.
+
+- Validate an ICE or a RIB, with error messages in French, Arabic and English
+- Find the bank of a RIB and convert it to an IBAN
+- Calculate TVA without floats
+- Let AI agents run the same checks through a local MCP server
+
+## Installation
+
+You need PHP 8.3 or later, and Laravel 12 or 13.
+
+```bash
+composer require lagrichmohamed/morocco-business-kit
+```
+
+## Usage
+
+The ICE and RIB numbers in this README are made up.
+
+### Validate an ICE or a RIB
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Rules\IceRule;
+use LagrichMohamed\MoroccoBusinessKit\Rules\RibRule;
+
+$request->validate([
+    'ice' => ['required', new IceRule],
+    'rib' => ['required', new RibRule],
+]);
+```
+
+Spaces, dots and hyphens are allowed. The value must be a string, because an integer loses its leading zeros. Only the digits 0 to 9 are accepted.
+
+Error messages follow the locale of your app. To change them, publish the translations:
+
+```bash
+php artisan vendor:publish --tag=morocco-business-kit-translations
+```
+
+### Clean an ICE before storing it
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Ice;
+
+$ice = Ice::from('999 000 001 0000 75');  // throws InvalidIce when not well formed
+$ice = Ice::tryFrom($input);              // null when not well formed
+
+(string) $ice;  // '999000001000075'
+```
+
+### Work with a RIB
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Rib;
+
+$rib = Rib::from('007 780 0001234567890123 96');  // throws InvalidRib when not well formed
+$rib = Rib::tryFrom($input);                      // null when not well formed
+
+$rib->bank();           // Bank::AttijariwafaBank, or null when the code is unknown
+$rib->bank()?->label(); // 'Attijariwafa bank'
+$rib->iban();           // 'MA64007780000123456789012396'
+$rib->formatted();      // '007 780 0001234567890123 96'
+```
+
+A RIB with an unknown bank code can still be well formed.
+
+### Calculate TVA
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\Tva;
+use LagrichMohamed\MoroccoBusinessKit\TvaRate;
+
+$amount = Tva::fromHt('1000.00', TvaRate::Standard);   // 20%
+$amount = Tva::fromTtc('1200.00', TvaRate::Standard);
+
+$amount->ht;   // '1000.00'
+$amount->tva;  // '200.00'
+$amount->ttc;  // '1200.00'
+```
+
+Use `TvaRate::Reduced` for 10%. Amounts are strings in dirhams, with a dot and at most two decimals. Anything else, including a negative amount, throws `InvalidTvaAmount`.
+
+## MCP server for AI agents
+
+AI models often get long check key calculations wrong. This package includes a local [MCP](https://modelcontextprotocol.io) server, so an agent that reads your supplier lists or invoices can check each number with real code instead of guessing.
+
+| Tool | What it does |
+| --- | --- |
+| `check-ice` | Says whether an ICE is well formed, and returns it cleaned |
+| `check-rib` | Says whether a RIB is well formed, and returns the bank name and IBAN |
+| `calculate-tva` | Calculates HT, TVA and TTC from an amount and a rate |
+
+The server needs [laravel/mcp](https://github.com/laravel/mcp), which is optional:
+
+```bash
+composer require laravel/mcp
+```
+
+To connect it to Claude Code, run this in your Laravel project:
+
+```bash
+claude mcp add morocco-business-kit -- php artisan mcp:start morocco-business-kit
+```
+
+Then ask, for example:
+
+> Which of these supplier ICE numbers are badly formed? Atlas Demo: 999000001000075. Rif Demo: 999000001000076. Souss Demo: 999 000 002 0000 48. Oasis Demo: 999000090000000.
+
+Claude Code called `check-ice` four times and answered (shortened):
+
+> Two of the four are badly formed: **Rif Demo (999000001000076)** and **Oasis Demo (999000090000000)**.
+
+The package does not log the numbers. Your agent does send what it reads to its AI provider, and a person's RIB is personal data, so think about that before sharing real ones.
+
+### Laravel Boost
+
+The package also includes a skill for [Laravel Boost](https://laravel.com/docs/boost), so that coding agents know how to use it. Boost offers it when you run `php artisan boost:install`.
