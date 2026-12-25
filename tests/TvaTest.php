@@ -1,6 +1,7 @@
 <?php
 
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaAmount;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaRate;
 use LagrichMohamed\MoroccoBusinessKit\Tva;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
@@ -92,3 +93,8 @@ it('calculates from TTC at any whole rate', function (string $amount, int $rate,
     ['100', 0, '100.00', '0.00', '100.00'],
     ['200', 100, '100.00', '100.00', '200.00'],
 ]);
+
+it('rejects rates outside 0 to 100', function (int $rate) {
+    expect(fn () => Tva::fromHt('100', $rate))->toThrow(InvalidTvaRate::class)
+        ->and(fn () => Tva::fromTtc('100', $rate))->toThrow(InvalidTvaRate::class);
+})->with([-100, -1, 101]);

@@ -3,6 +3,7 @@
 namespace LagrichMohamed\MoroccoBusinessKit;
 
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaAmount;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaRate;
 
 class Tva
 {
@@ -44,7 +45,15 @@ class Tva
 
     protected static function toPercent(TvaRate|int $rate): int
     {
-        return $rate instanceof TvaRate ? $rate->value : $rate;
+        if ($rate instanceof TvaRate) {
+            return $rate->value;
+        }
+
+        if ($rate < 0 || $rate > 100) {
+            throw InvalidTvaRate::outOfRange();
+        }
+
+        return $rate;
     }
 
     protected static function toCentimes(string $amount): int
