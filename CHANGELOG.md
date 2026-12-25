@@ -2,6 +2,12 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
+## 0.2.0 - Unreleased
+
+- Accept any whole TVA rate from 0 to 100 in `Tva::fromHt()` and `Tva::fromTtc()`, for older invoices and exempt lines
+- Add `Dirhams::inWords()` to write an amount in French words
+- Explain in the README how to check that a company or an account is real
+
 ## 0.1.0 - 2026-12-25
 
 - Validate and clean ICE numbers
