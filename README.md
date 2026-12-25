@@ -31,7 +31,7 @@ $request->validate([
 ]);
 ```
 
-Spaces, dots and hyphens are allowed. The value must be a string, because an integer loses its leading zeros. Only the digits 0 to 9 are accepted.
+Spaces, tabs, dots and hyphens are allowed, including the special spaces that appear when people copy from PDF, Word or Excel. The value must be a string, because an integer loses its leading zeros. Only the digits 0 to 9 are accepted.
 
 Error messages follow the locale of your app. To change them, publish the translations:
 
