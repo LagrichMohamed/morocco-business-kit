@@ -1,0 +1,35 @@
+<?php
+
+namespace LagrichMohamed\MoroccoBusinessKit;
+
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidRib;
+use LagrichMohamed\MoroccoBusinessKit\Support\Digits;
+use Stringable;
+
+class Rib implements Stringable
+{
+    protected function __construct(
+        protected string $digits,
+    ) {}
+
+    public static function from(mixed $input): self
+    {
+        return self::tryFrom($input) ?? throw InvalidRib::notWellFormed();
+    }
+
+    public static function tryFrom(mixed $input): ?self
+    {
+        $digits = Digits::clean($input, length: 24);
+
+        if ($digits === null) {
+            return null;
+        }
+
+        return new self($digits);
+    }
+
+    public function __toString(): string
+    {
+        return $this->digits;
+    }
+}
