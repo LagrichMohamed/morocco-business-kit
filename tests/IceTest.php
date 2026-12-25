@@ -41,3 +41,12 @@ it('rejects key 00 when the key should be 97', function () {
 it('rejects an empty company part', function () {
     expect(Ice::tryFrom('000000000000097'))->toBeNull();
 });
+
+it('accepts spaces, dots and hyphens', function (string $input) {
+    expect((string) Ice::from($input))->toBe('999000001000075');
+})->with([
+    '999 000 001 0000 75',
+    '999.000.001.0000.75',
+    '999000001-0000-75',
+    ' 999000001000075 ',
+]);

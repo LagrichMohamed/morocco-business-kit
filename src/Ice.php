@@ -4,6 +4,7 @@ namespace LagrichMohamed\MoroccoBusinessKit;
 
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidIce;
 use LagrichMohamed\MoroccoBusinessKit\Support\CheckKey;
+use LagrichMohamed\MoroccoBusinessKit\Support\Digits;
 use Stringable;
 
 class Ice implements Stringable
@@ -19,27 +20,21 @@ class Ice implements Stringable
 
     public static function tryFrom(mixed $input): ?self
     {
-        if (! is_string($input)) {
+        $digits = Digits::clean($input, length: 15);
+
+        if ($digits === null) {
             return null;
         }
 
-        if (strlen($input) !== 15) {
+        if (str_starts_with($digits, '000000000')) {
             return null;
         }
 
-        if (! ctype_digit($input)) {
+        if (CheckKey::for(substr($digits, 0, 13)) !== substr($digits, 13)) {
             return null;
         }
 
-        if (str_starts_with($input, '000000000')) {
-            return null;
-        }
-
-        if (CheckKey::for(substr($input, 0, 13)) !== substr($input, 13)) {
-            return null;
-        }
-
-        return new self($input);
+        return new self($digits);
     }
 
     public function __toString(): string
