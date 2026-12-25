@@ -15,9 +15,9 @@ class TestCase extends Orchestra
      */
     protected function getPackageProviders($app): array
     {
-        return [
+        return array_filter([
             McpServiceProvider::class,
             MoroccoBusinessKitServiceProvider::class,
-        ];
+        ], class_exists(...));
     }
 }

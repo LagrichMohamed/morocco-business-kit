@@ -18,6 +18,10 @@ class MoroccoBusinessKitServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
+        if (! class_exists(Mcp::class)) {
+            return;
+        }
+
         Mcp::local('morocco-business-kit', MoroccoBusinessServer::class);
     }
 }

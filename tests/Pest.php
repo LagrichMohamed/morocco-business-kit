@@ -2,4 +2,5 @@
 
 use LagrichMohamed\MoroccoBusinessKit\Tests\TestCase;
 
-uses(TestCase::class)->in(__DIR__);
+pest()->extend(TestCase::class)->in(__DIR__);
+pest()->group('mcp')->in('Mcp');
