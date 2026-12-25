@@ -1,0 +1,16 @@
+<?php
+
+namespace LagrichMohamed\MoroccoBusinessKit\Mcp;
+
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Attributes\Instructions;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Version;
+
+#[Name('Morocco Business Kit')]
+#[Version('0.1.0')]
+#[Instructions('Checks Moroccan ICE and RIB numbers and calculates TVA. Use these tools instead of working out check keys or TVA yourself. "Well formed" only means that the format and check key are correct. It does not mean that the company or account exists, so never call a number "verified".')]
+class MoroccoBusinessServer extends Server
+{
+    protected array $tools = [];
+}

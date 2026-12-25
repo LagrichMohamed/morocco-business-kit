@@ -28,9 +28,13 @@
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
+        "laravel/mcp": "^1.4",
         "laravel/pint": "^1.14",
         "orchestra/testbench": "^10.0||^11.0",
         "pestphp/pest": "^4.0"
+    },
+    "suggest": {
+        "laravel/mcp": "Needed for the MCP server"
     },
     "autoload": {
         "psr-4": {
