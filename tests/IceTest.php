@@ -50,3 +50,16 @@ it('accepts spaces, dots and hyphens', function (string $input) {
     '999000001-0000-75',
     ' 999000001000075 ',
 ]);
+
+it('accepts tabs and Unicode spaces from copied text', function (string $input) {
+    expect((string) Ice::from($input))->toBe('999000001000075');
+})->with([
+    'tab' => "999000001\t0000\t75",
+    'no-break space' => "999\u{00A0}000\u{00A0}001\u{00A0}0000\u{00A0}75",
+    'narrow no-break space' => "999\u{202F}000\u{202F}001\u{202F}0000\u{202F}75",
+    'mixed separators' => "\u{00A0}999.000-001\t0000\u{202F}75 ",
+]);
+
+it('rejects invalid UTF-8', function () {
+    expect(Ice::tryFrom("999000001000075\xFF"))->toBeNull();
+});

@@ -10,7 +10,11 @@ class Digits
             return null;
         }
 
-        $digits = str_replace([' ', '.', '-'], '', $input);
+        $digits = preg_replace('/[\p{Zs}\t.\-]+/u', '', $input);
+
+        if ($digits === null) {
+            return null;
+        }
 
         if (strlen($digits) !== $length) {
             return null;

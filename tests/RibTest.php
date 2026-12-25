@@ -98,3 +98,20 @@ it('produces an IBAN that passes the ISO 13616 check', function (string $rib) {
 it('formats for display', function () {
     expect(Rib::from('007780000123456789012396')->formatted())->toBe('007 780 0001234567890123 96');
 });
+
+it('accepts tabs and Unicode spaces from copied text', function (string $input) {
+    expect((string) Rib::from($input))->toBe('007780000123456789012396');
+})->with([
+    'tab' => "007\t780\t0001234567890123\t96",
+    'no-break space' => "007\u{00A0}780\u{00A0}0001234567890123\u{00A0}96",
+    'narrow no-break space' => "007\u{202F}780\u{202F}0001234567890123\u{202F}96",
+    'mixed separators' => "\u{00A0}007.780-0001234567890123\t96\u{202F}",
+]);
+
+it('rejects a trailing newline and invalid UTF-8', function (string $input) {
+    expect(Rib::tryFrom($input))->toBeNull();
+})->with([
+    'trailing newline' => "007780000123456789012396\n",
+    'trailing newline after a no-break space' => "007780000123456789012396\u{00A0}\n",
+    'invalid UTF-8' => "007780000123456789012396\xFF",
+]);
