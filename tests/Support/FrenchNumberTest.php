@@ -25,3 +25,23 @@ it('writes numbers below one hundred', function (int $number, string $words) {
     [91, 'quatre-vingt-onze'],
     [99, 'quatre-vingt-dix-neuf'],
 ]);
+
+it('writes hundreds and thousands', function (int $number, string $words) {
+    expect(FrenchNumber::inWords($number))->toBe($words);
+})->with([
+    [100, 'cent'],
+    [101, 'cent un'],
+    [180, 'cent quatre-vingts'],
+    [200, 'deux cents'],
+    [201, 'deux cent un'],
+    [1000, 'mille'],
+    [1001, 'mille un'],
+    [1100, 'mille cent'],
+    [1290, 'mille deux cent quatre-vingt-dix'],
+    [1500, 'mille cinq cents'],
+    [2000, 'deux mille'],
+    [21000, 'vingt et un mille'],
+    [80000, 'quatre-vingt mille'],
+    [200000, 'deux cent mille'],
+    [380200, 'trois cent quatre-vingt mille deux cents'],
+]);
