@@ -7,7 +7,6 @@ use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
 use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidAmount;
 use LagrichMohamed\MoroccoBusinessKit\Tva;
-use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -26,11 +25,11 @@ class CalculateTvaTool extends Tool
         $request->validate([
             'amount' => ['required', 'string'],
             'from' => ['required', Rule::in(['ht', 'ttc'])],
-            'rate' => ['required', Rule::enum(TvaRate::class)],
+            'rate' => ['required', 'integer', 'between:0,100'],
         ]);
 
         $amount = $request->string('amount')->value();
-        $rate = TvaRate::from($request->integer('rate'));
+        $rate = $request->integer('rate');
 
         try {
             $tva = $request->get('from') === 'ht'
@@ -59,8 +58,9 @@ class CalculateTvaTool extends Tool
                 ->description('Whether the amount is before tax (ht) or including tax (ttc).')
                 ->required(),
             'rate' => $schema->integer()
-                ->enum([20, 10])
-                ->description('The TVA rate in percent: 20 (standard) or 10 (reduced).')
+                ->min(0)
+                ->max(100)
+                ->description('The TVA rate as a whole percentage: 20 (standard) or 10 (reduced) since 1 January 2026, 0 for an exempt sale, or the original rate of an older invoice.')
                 ->required(),
         ];
     }

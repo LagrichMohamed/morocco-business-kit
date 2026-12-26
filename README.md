@@ -173,7 +173,7 @@ AI models often get long check key calculations wrong. This package includes a l
 | --- | --- |
 | `check-ice` | Says whether an ICE is well formed, and returns it cleaned |
 | `check-rib` | Says whether a RIB is well formed, and returns the bank name and IBAN |
-| `calculate-tva` | Calculates HT, TVA and TTC from an amount, at 20% or 10% |
+| `calculate-tva` | Calculates HT, TVA and TTC from an amount, at any whole rate from 0 to 100 |
 | `check-invoice` | Lists the required items missing from an invoice, with their article, and any badly formed ICE |
 
 The server needs [laravel/mcp](https://github.com/laravel/mcp), which is optional:
