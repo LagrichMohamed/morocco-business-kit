@@ -53,3 +53,10 @@ it('gives the label in a chosen locale', function () {
 
     expect(InvoiceItem::Date->label('fr'))->toBe('Date de l’opération');
 });
+
+it('is listed in the README with its article', function (InvoiceItem $item) {
+    $rows = preg_grep("/^\| `{$item->value}` \|/", file(__DIR__.'/../README.md'));
+
+    expect($rows)->toHaveCount(1)
+        ->and(reset($rows))->toContain("| {$item->article()} |");
+})->with(InvoiceItem::cases());

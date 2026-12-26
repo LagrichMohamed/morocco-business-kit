@@ -9,6 +9,7 @@ Laravel validation and helpers for Moroccan businesses, built for Moroccan devel
 - Find the bank of a RIB and convert it to an IBAN
 - Calculate TVA without floats
 - Write an amount in words, in French
+- Find which required items are missing on an invoice, and the article that asks for each one
 - Let AI agents run the same checks through a local MCP server
 
 ## Installation
@@ -110,6 +111,60 @@ Dirhams::inWords('1290.50');
 
 You get only the amount, so you write the sentence around it. The words are in French, in the traditional spelling, and the `intl` extension is not needed. Amounts are strings with a dot, at most 12 digits before it and two after it. Anything else throws `InvalidDirhamsAmount`.
 
+### Find what is missing on an invoice
+
+Give the package the contents of an invoice. It tells you which required items are missing, and which article asks for each one.
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\InvoiceCheck;
+use LagrichMohamed\MoroccoBusinessKit\InvoiceItem;
+
+$check = InvoiceCheck::for([
+    'number' => 'F-2027-001',
+    'date' => '2027-01-05',
+    'seller_name' => 'Exemple SARL',
+    'seller_ice' => '999000001000075',
+    'client_ice' => '999000001000076',
+    'lines' => [
+        ['description' => 'Création de site', 'quantity' => 1, 'price' => '1000.00'],
+    ],
+    // ...
+], clientIsBusiness: true, tvaExempt: false, sellerInTradeRegister: true);
+
+$check->isComplete();  // false
+$check->missing();     // [InvoiceItem::SellerTaxId, ...]
+$check->malformed();   // [InvoiceItem::ClientIce], present but not well formed
+
+InvoiceItem::SellerTaxId->label();      // in the locale of your app
+InvoiceItem::SellerTaxId->label('fr');  // 'Identifiant fiscal (IF) du vendeur'
+InvoiceItem::SellerTaxId->article();    // 'CGI, art. 145-III-2°'
+```
+
+The three named arguments are optional. The example shows their defaults, which fit a taxed sale between two companies.
+
+| Key | Item | Source | Needed when |
+| --- | --- | --- | --- |
+| `number` | Invoice number, from a continuous series | CGI, art. 145-III | always |
+| `date` | Date of the transaction | CGI, art. 145-III-3° | always |
+| `seller_name` | Seller's name or company name | CGI, art. 145-III-1° | always |
+| `seller_ice` | Seller's ICE | CGI, art. 145-VIII | always |
+| `seller_tax_id` | Seller's tax ID (IF) | CGI, art. 145-III-2° | always |
+| `seller_professional_tax` | Seller's professional tax number | CGI, art. 145-III-2° | always |
+| `seller_trade_register` | Seller's trade register (RC) number and place | Code de commerce, art. 49 | the seller is in the trade register |
+| `client_name` | Client's name or company name | CGI, art. 145-III-4° | always |
+| `client_address` | Client's address | CGI, art. 145-III-4° | always |
+| `client_ice` | Client's ICE | CGI, art. 145-III-4° | the client is a business |
+| `lines` | Description, quantity and price of each line | CGI, art. 145-III-5° | always |
+| `tva` | TVA amount, shown separately | CGI, art. 145-III-6° | the sale is not exempt |
+| `exemption` | The exemption or suspension that applies | CGI, art. 145-III-6° | the sale is exempt or suspended (arts. 91, 92 and 94) |
+| `payment` | Payment method and reference | CGI, art. 145-III-7° | always |
+
+- An item is missing when it is absent, null, blank or an empty array. `lines` is missing when there is no line, or when a line has no description, quantity or price. Zero counts as present.
+- A badly formed ICE is reported by `malformed()`, not by `missing()`, so `isComplete()` can be true when an ICE has a typo. Check both.
+- An unknown key throws `UnknownInvoiceItem`, so a typing mistake is not reported as a missing item.
+
+Read [the limits of this list](#an-invoice-with-nothing-missing-is-not-proven-compliant) before you rely on it.
+
 ## MCP server for AI agents
 
 AI models often get long check key calculations wrong. This package includes a local [MCP](https://modelcontextprotocol.io) server, so an agent that reads your supplier lists or invoices can check each number with real code instead of guessing.
@@ -119,6 +174,7 @@ AI models often get long check key calculations wrong. This package includes a l
 | `check-ice` | Says whether an ICE is well formed, and returns it cleaned |
 | `check-rib` | Says whether a RIB is well formed, and returns the bank name and IBAN |
 | `calculate-tva` | Calculates HT, TVA and TTC from an amount, at 20% or 10% |
+| `check-invoice` | Lists the required items missing from an invoice, with their article, and any badly formed ICE |
 
 The server needs [laravel/mcp](https://github.com/laravel/mcp), which is optional:
 
@@ -140,7 +196,7 @@ Claude Code called `check-ice` four times and answered (shortened):
 
 > Two of the four are badly formed: **Rif Demo (999000001000076)** and **Oasis Demo (999000090000000)**.
 
-The package does not log the numbers. Your agent does send what it reads to its AI provider, and a person's RIB is personal data, so think about that before sharing real ones.
+The package does not log what it receives. Your agent does send what it reads to its AI provider. A person's RIB is personal data, and invoices hold names and addresses, so think about that before sharing real ones.
 
 ### Laravel Boost
 
@@ -173,6 +229,19 @@ You choose the TVA rate. The package does not know which rate applies to your pr
 
 When you pass another rate, check that it is the right one for that invoice. This also goes for a credit note (avoir) for an older invoice.
 
+### An invoice with nothing missing is not proven compliant
+
+The invoice check only says which items of the list are missing. No accountant has reviewed the list, so ask yours before you rely on it.
+
+- **Not for everyone.** Article 145 of the tax code (CGI) does not apply to auto-entrepreneurs or to people under the contribution professionnelle unique (article 145-XI). Do not use this list for their invoices.
+- **Not covered.** For sales of goods to private people, a till receipt can replace the invoice (article 145-III). Clinics and door-to-door sales have extra rules (articles 145-IV and 145-V).
+- **Our reading.** Article 145-III-4° asks for the client's ICE without mentioning private clients. Private people do not have an ICE, so the package asks for it only when the client is a business.
+- **Not in the list.** The seller's address, the HT and TTC totals, and the total in words are customary, but we found no text that requires them.
+- **Not checked.** Only the format of ICE numbers is checked. The package does not check the other numbers, the dates, the sums or the invoice series.
+- **Penalty for the ICE.** Article 198 ter sets 100 dirhams for each omission or error against article 145-VIII, the ICE rule.
+
+The list follows the 2026 edition of the CGI. The 2027 finance law is reported to change article 145-IX, on electronic invoicing, from 1 January 2027. Electronic invoicing is out of scope, and the list must be checked again when the 2027 edition is published.
+
 ### Rounding
 
 We found no official rounding rule, so this is ours: round half up, to the centime.
@@ -184,10 +253,11 @@ HT + TVA is therefore always exactly TTC. On an invoice with many lines, roundin
 
 ### Sources
 
-We found no official text for the ICE and RIB check keys, nor an official list of bank codes. The rules in this package come from public descriptions:
+We found no official text for the ICE and RIB check keys, nor an official list of bank codes. Those rules come from public descriptions:
 
 - ICE check key: [mysunday.ma](https://mysunday.ma/outils/verifier-ice)
 - RIB structure and bank codes: [infopratique.ma](https://infopratique.ma/banques/rib-iban/) and [mparsio.com](https://mparsio.com/outils/code-banque)
+- Invoice items: articles 145 and 198 ter of the 2026 Code général des impôts, published on [tax.gov.ma](https://www.tax.gov.ma), and article 49 of the Code de commerce, read through a summary of the text on [adala.justice.gov.ma](https://adala.justice.gov.ma)
 - TVA rates: [expertisecomptable.ma](https://www.expertisecomptable.ma/guides/tva-maroc-2026/)
 
 If you know of an official source, please open an issue.
