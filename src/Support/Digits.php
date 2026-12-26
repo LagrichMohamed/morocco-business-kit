@@ -2,6 +2,7 @@
 
 namespace LagrichMohamed\MoroccoBusinessKit\Support;
 
+/** @internal */
 class Digits
 {
     public static function clean(mixed $input, int $length): ?string

@@ -2,6 +2,7 @@
 
 namespace LagrichMohamed\MoroccoBusinessKit\Support;
 
+/** @internal */
 class CheckKey
 {
     public static function for(string $digits): string

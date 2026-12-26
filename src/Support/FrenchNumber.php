@@ -2,6 +2,7 @@
 
 namespace LagrichMohamed\MoroccoBusinessKit\Support;
 
+/** @internal */
 class FrenchNumber
 {
     /** @var array<int, string> */
