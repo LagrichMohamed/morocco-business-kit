@@ -21,6 +21,7 @@
     ],
     "require": {
         "php": "^8.3",
+        "ext-dom": "*",
         "illuminate/contracts": "^12.0||^13.0",
         "illuminate/support": "^12.0||^13.0",
         "illuminate/validation": "^12.0||^13.0",
@@ -34,6 +35,7 @@
         "pestphp/pest": "^4.0"
     },
     "suggest": {
+        "ext-zip": "Needed to save the TVA deductions file as a ZIP",
         "laravel/mcp": "Needed for the MCP server"
     },
     "autoload": {
