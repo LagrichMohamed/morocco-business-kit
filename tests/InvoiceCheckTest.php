@@ -107,3 +107,40 @@ it('counts a quantity or price of zero as present', function (mixed $zero) {
 
     expect(InvoiceCheck::for([...completeInvoice(), 'lines' => $lines])->isComplete())->toBeTrue();
 })->with([0, '0', '0.00', 0.0]);
+
+it('reports an ICE that is present but not well formed', function (string $key, mixed $ice) {
+    $check = InvoiceCheck::for([...completeInvoice(), $key => $ice]);
+
+    expect($check->malformed())->toBe([InvoiceItem::from($key)])
+        ->and($check->missing())->toBe([]);
+})->with(['seller_ice', 'client_ice'])->with([
+    'wrong key' => '999000001000076',
+    '14 digits' => '99900000100007',
+    'integer' => 999000001000075,
+]);
+
+it('reports a badly formed ICE of a private client too', function () {
+    $check = InvoiceCheck::for([...completeInvoice(), 'client_ice' => '999000001000076'], clientIsBusiness: false);
+
+    expect($check->malformed())->toBe([InvoiceItem::ClientIce]);
+});
+
+it('does not report a missing ICE as malformed', function (mixed $blank) {
+    $check = InvoiceCheck::for([...completeInvoice(), 'seller_ice' => $blank]);
+
+    expect($check->malformed())->toBe([])
+        ->and($check->missing())->toBe([InvoiceItem::SellerIce]);
+})->with(['null' => [null], 'empty string' => '', 'spaces' => ' ']);
+
+it('accepts an ICE with spaces', function () {
+    $check = InvoiceCheck::for([...completeInvoice(), 'seller_ice' => '999 000 001 0000 75']);
+
+    expect($check->malformed())->toBe([]);
+});
+
+it('checks only the format of ICE numbers', function () {
+    $check = InvoiceCheck::for([...completeInvoice(), 'seller_tax_id' => 'abc', 'date' => 'hier']);
+
+    expect($check->malformed())->toBe([])
+        ->and($check->missing())->toBe([]);
+});

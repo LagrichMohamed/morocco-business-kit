@@ -50,4 +50,9 @@ enum InvoiceItem: string
             default => null,
         };
     }
+
+    public function isIce(): bool
+    {
+        return in_array($this, [self::SellerIce, self::ClientIce]);
+    }
 }

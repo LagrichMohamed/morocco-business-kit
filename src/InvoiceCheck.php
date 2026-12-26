@@ -6,9 +6,13 @@ use Illuminate\Support\Str;
 
 class InvoiceCheck
 {
-    /** @param array<int, InvoiceItem> $missing */
+    /**
+     * @param  array<int, InvoiceItem>  $missing
+     * @param  array<int, InvoiceItem>  $malformed
+     */
     protected function __construct(
         protected array $missing,
+        protected array $malformed,
     ) {}
 
     /** @param array<string, mixed> $invoice */
@@ -34,6 +38,10 @@ class InvoiceCheck
                 $required,
                 fn (InvoiceItem $item) => self::isMissing($item, $invoice[$item->value] ?? null),
             )),
+            malformed: array_values(array_filter(
+                InvoiceItem::cases(),
+                fn (InvoiceItem $item) => self::isMalformed($item, $invoice[$item->value] ?? null),
+            )),
         );
     }
 
@@ -48,6 +56,12 @@ class InvoiceCheck
         return $this->missing;
     }
 
+    /** @return array<int, InvoiceItem> */
+    public function malformed(): array
+    {
+        return $this->malformed;
+    }
+
     protected static function isMissing(InvoiceItem $item, mixed $value): bool
     {
         if ($item === InvoiceItem::Lines) {
@@ -55,6 +69,19 @@ class InvoiceCheck
         }
 
         return self::isBlank($value);
+    }
+
+    protected static function isMalformed(InvoiceItem $item, mixed $value): bool
+    {
+        if (! $item->isIce()) {
+            return false;
+        }
+
+        if (self::isBlank($value)) {
+            return false;
+        }
+
+        return Ice::tryFrom($value) === null;
     }
 
     protected static function hasCompleteLines(mixed $lines): bool
