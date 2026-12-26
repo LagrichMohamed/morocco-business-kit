@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Morocco Business Kit')]
-#[Version('0.3.1')]
+#[Version('0.3.2')]
 #[Instructions('Checks Moroccan ICE and RIB numbers, calculates TVA, invoice totals and withholding tax, lists the items missing from an invoice, and checks a list of TVA deductions. Use these tools instead of working out check keys or amounts yourself. Ask the user for a rate or a case you do not know: never decide which tax rule applies. "Well formed" only means that the format and check key are correct. It does not mean that the company or account exists, so never call a number "verified". An invoice with nothing missing is not proven compliant, so never call it "compliant" or "valid".')]
 class MoroccoBusinessServer extends Server
 {

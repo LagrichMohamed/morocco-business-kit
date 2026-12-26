@@ -2,6 +2,10 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
+## 0.3.2 - 2026-12-26
+
+- Add the logo to the README
+
 ## 0.3.1 - 2026-12-26
 
 - Name the XML inside the ZIP of the TVA deductions file after the tax ID, the year and the period, such as `releve-deductions-99900001-2027-01.xml`
