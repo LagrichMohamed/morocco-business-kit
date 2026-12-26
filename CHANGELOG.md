@@ -2,6 +2,12 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
+## 0.3.0 - Unreleased
+
+- Add `InvoiceCheck` to find which required items are missing on an invoice, and which ICE numbers are badly formed
+- Add `InvoiceItem` with the label, article and condition of each item, in French, Arabic and English
+- Add the `check-invoice` tool to the local MCP server
+
 ## 0.2.0 - 2026-12-26
 
 - Accept any whole TVA rate from 0 to 100 in `Tva::fromHt()` and `Tva::fromTtc()`, for older invoices and exempt lines
