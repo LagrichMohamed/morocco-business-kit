@@ -63,3 +63,14 @@ it('accepts tabs and Unicode spaces from copied text', function (string $input) 
 it('rejects invalid UTF-8', function () {
     expect(Ice::tryFrom("999000001000075\xFF"))->toBeNull();
 });
+
+it('makes fake numbers for tests', function () {
+    $ices = array_map(fn () => (string) Ice::fake(), range(1, 200));
+
+    foreach ($ices as $ice) {
+        expect($ice)->toStartWith('999')
+            ->and((string) Ice::tryFrom($ice))->toBe($ice);
+    }
+
+    expect(count(array_unique($ices)))->toBeGreaterThan(190);
+});

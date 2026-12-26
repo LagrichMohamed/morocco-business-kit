@@ -27,4 +27,9 @@ class Digits
 
         return $digits;
     }
+
+    public static function random(int $length): string
+    {
+        return implode('', array_map(fn () => random_int(0, 9), range(1, $length)));
+    }
 }

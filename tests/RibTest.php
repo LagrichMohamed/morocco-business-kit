@@ -115,3 +115,19 @@ it('rejects a trailing newline and invalid UTF-8', function (string $input) {
     'trailing newline after a no-break space' => "007780000123456789012396\u{00A0}\n",
     'invalid UTF-8' => "007780000123456789012396\xFF",
 ]);
+
+it('makes fake numbers for tests', function () {
+    $ribs = array_map(fn () => (string) Rib::fake(), range(1, 200));
+
+    foreach ($ribs as $rib) {
+        expect((string) Rib::tryFrom($rib))->toBe($rib)
+            ->and(substr($rib, 3, 3))->toBe('999')
+            ->and(Rib::from($rib)->bank())->not->toBeNull();
+    }
+
+    expect(array_unique($ribs))->toHaveCount(200);
+});
+
+it('makes a fake number for a chosen bank', function () {
+    expect(Rib::fake(Bank::CihBank)->bank())->toBe(Bank::CihBank);
+});

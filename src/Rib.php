@@ -33,6 +33,15 @@ class Rib implements Stringable
         return new self($digits);
     }
 
+    public static function fake(?Bank $bank = null): self
+    {
+        $banks = Bank::cases();
+        $bank ??= $banks[array_rand($banks)];
+        $digits = "{$bank->value}999".Digits::random(16);
+
+        return new self($digits.CheckKey::for($digits));
+    }
+
     public function bank(): ?Bank
     {
         return Bank::tryFrom(substr($this->digits, 0, 3));

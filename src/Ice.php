@@ -37,6 +37,13 @@ class Ice implements Stringable
         return new self($digits);
     }
 
+    public static function fake(): self
+    {
+        $digits = '999'.Digits::random(10);
+
+        return new self($digits.CheckKey::for($digits));
+    }
+
     public function __toString(): string
     {
         return $this->digits;
