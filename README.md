@@ -1,4 +1,9 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LagrichMohamed/morocco-business-kit/main/art/logo-dark.svg"><img alt="Morocco Business Kit" src="https://raw.githubusercontent.com/LagrichMohamed/morocco-business-kit/main/art/logo-light.svg" width="380"></picture>
+<h1>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LagrichMohamed/morocco-business-kit/main/art/logo-dark.svg">
+        <img alt="Morocco Business Kit" src="https://raw.githubusercontent.com/LagrichMohamed/morocco-business-kit/main/art/logo-light.svg" width="380">
+    </picture>
+</h1>
 
 [![Tests](https://github.com/LagrichMohamed/morocco-business-kit/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/LagrichMohamed/morocco-business-kit/actions/workflows/run-tests.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE.md)
