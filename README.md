@@ -241,7 +241,7 @@ $deductions->saveZip(storage_path('app/releve.zip'));
 Each error and warning has a `line` (null when it is about the declaration), a `field`, a `code` and a `message()` in French, Arabic or English:
 
 - **Errors:** a missing invoice number, description or supplier name, neither an IF nor an ICE for the supplier, a tax ID that is not only digits, a character that XML forbids, or an invalid amount, rate, prorata, year, month or quarter
-- **Warnings:** a missing or badly formed ICE, a missing IF, a TVA more than 1 dirham away from HT × rate, the same supplier and invoice number twice, or a payment before the invoice date or after the end of the period
+- **Warnings:** a missing or badly formed ICE, a missing IF, a TVA more than 1 dirham away from HT × rate, two lines with the same supplier, invoice number, rate and payment date, or a payment before the invoice date or after the end of the period
 
 `saveZip()` needs the `zip` extension of PHP. [Read what this file does not cover.](#the-tva-deductions-file)
 

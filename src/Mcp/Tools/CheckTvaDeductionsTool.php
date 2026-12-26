@@ -87,7 +87,7 @@ class CheckTvaDeductionsTool extends Tool
                     'invoiced_on' => $schema->string()->description('The invoice date, as YYYY-MM-DD.')->required(),
                     'prorata' => $schema->string()->description("The deduction prorata as a percentage, such as '70'. Leave it out when there is none."),
                 ]))
-                ->description('One line per supplier invoice.')
+                ->description('One line per supplier invoice. An invoice with several TVA rates or several payments needs one line for each.')
                 ->required(),
         ];
     }

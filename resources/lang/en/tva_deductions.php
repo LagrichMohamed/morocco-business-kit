@@ -17,7 +17,7 @@ return [
     'missing_supplier_tax_id' => 'The tax ID (IF) of the supplier is missing.',
     'missing_supplier_ice' => 'The ICE of the supplier is missing.',
     'unexpected_tva' => 'The TVA is more than 1 dirham away from the HT amount multiplied by the rate.',
-    'duplicate_invoice' => 'An earlier line has the same supplier and invoice number.',
+    'duplicate_invoice' => 'An earlier line has the same supplier, invoice number, rate and payment date.',
     'paid_before_invoice' => 'The payment date is before the invoice date.',
     'paid_after_period' => 'The payment date is after the end of the period.',
 ];

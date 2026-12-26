@@ -7,6 +7,7 @@ use LagrichMohamed\MoroccoBusinessKit\Ice;
 use LagrichMohamed\MoroccoBusinessKit\TvaDeduction;
 use LagrichMohamed\MoroccoBusinessKit\TvaDeductionIssue;
 use LagrichMohamed\MoroccoBusinessKit\TvaDeductionIssueCode;
+use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 
 /** @internal */
 class TvaDeductionsCheck
@@ -36,18 +37,18 @@ class TvaDeductionsCheck
     public function warnings(): array
     {
         $issues = [];
-        $invoices = [];
+        $payments = [];
 
         foreach ($this->lines as $index => $line) {
             array_push($issues, ...$this->issues($index + 1, $this->lineWarnings($line)));
 
-            $keys = $this->invoiceKeys($line);
+            $keys = $this->paymentKeys($line);
 
-            if (array_intersect_key($invoices, $keys) !== []) {
+            if (array_intersect_key($payments, $keys) !== []) {
                 $issues[] = new TvaDeductionIssue($index + 1, 'invoiceNumber', TvaDeductionIssueCode::DuplicateInvoice);
             }
 
-            $invoices += $keys;
+            $payments += $keys;
         }
 
         return $issues;
@@ -208,18 +209,23 @@ class TvaDeductionsCheck
         return preg_match('/\A[\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]*+\z/u', $text) === 1;
     }
 
-    /** @return array<string, true> */
-    protected function invoiceKeys(TvaDeduction $line): array
+    /**
+     * An invoice has one line per TVA rate and per payment.
+     *
+     * @return array<string, true>
+     */
+    protected function paymentKeys(TvaDeduction $line): array
     {
         if ($line->invoiceNumber === '') {
             return [];
         }
 
         $suppliers = array_filter(['if' => $line->supplierTaxId, 'ice' => $line->supplierIce], fn (string $id) => $id !== '');
+        $rate = $line->rate instanceof TvaRate ? $line->rate->value : $line->rate;
         $keys = [];
 
         foreach ($suppliers as $type => $id) {
-            $keys["{$type} {$id} {$line->invoiceNumber}"] = true;
+            $keys["{$type} {$id} {$rate} {$line->paidOn->format('Y-m-d')} {$line->invoiceNumber}"] = true;
         }
 
         return $keys;

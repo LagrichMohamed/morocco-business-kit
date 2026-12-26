@@ -17,7 +17,7 @@ return [
     'missing_supplier_tax_id' => 'L’identifiant fiscal (IF) du fournisseur manque.',
     'missing_supplier_ice' => 'L’ICE du fournisseur manque.',
     'unexpected_tva' => 'La TVA s’écarte de plus de 1 dirham du montant HT multiplié par le taux.',
-    'duplicate_invoice' => 'Une ligne précédente porte le même fournisseur et le même numéro de facture.',
+    'duplicate_invoice' => 'Une ligne précédente porte le même fournisseur, le même numéro de facture, le même taux et la même date de paiement.',
     'paid_before_invoice' => 'La date de paiement est antérieure à la date de la facture.',
     'paid_after_period' => 'La date de paiement est postérieure à la fin de la période.',
 ];

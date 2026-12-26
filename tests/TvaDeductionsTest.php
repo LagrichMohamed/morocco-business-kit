@@ -234,14 +234,25 @@ it('knows when a quarter ends', function (string $paidOn, array $warnings) {
     ['2027-07-01', [[1, 'paidOn', TvaDeductionIssueCode::PaidAfterPeriod]]],
 ]);
 
-it('warns when the same supplier and invoice number come twice', function (array $changes) {
+it('warns when the same payment of an invoice comes twice', function (array $changes) {
     $deductions = january(deduction(), deduction(invoiceNumber: 'F-2'), deduction(...$changes));
 
     expect(issues($deductions->warnings()))->toContain([3, 'invoiceNumber', TvaDeductionIssueCode::DuplicateInvoice]);
 })->with([
     'same line' => [[]],
+    'same rate as a number' => [['rate' => 20]],
+    'same day at another time' => [['paidOn' => new DateTime('2027-01-20 15:30')]],
     'same IF, no ICE' => [['supplierIce' => null]],
     'same ICE with spaces, no IF' => [['supplierIce' => '999 000 001 0000 75', 'supplierTaxId' => null]],
+]);
+
+it('accepts one line per rate and per payment of an invoice', function (array $changes) {
+    $deductions = january(deduction(), deduction(...$changes));
+
+    expect($deductions->warnings())->toBe([]);
+})->with([
+    'two rates' => [['rate' => TvaRate::Reduced, 'tva' => '100.00']],
+    'two payment dates' => [['paidOn' => new DateTime('2027-01-25')]],
 ]);
 
 it('does not confuse two suppliers with the same invoice number', function () {
