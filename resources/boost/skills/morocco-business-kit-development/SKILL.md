@@ -1,13 +1,15 @@
 ---
 name: morocco-business-kit-development
-description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, calculate TVA, write dirham amounts in French words, and find missing items on Moroccan invoices with lagrichmohamed/morocco-business-kit. Use when working on forms, imports or invoices that contain an ICE, a RIB, Moroccan TVA or an amount in words, or when checking what a Moroccan invoice must show.
+description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, calculate TVA, invoice totals, withholding tax (retenue à la source) and stamp duty, write dirham amounts in French words, find missing items on Moroccan invoices, make the Simpl-TVA deductions file, and make fake ICE and RIB numbers for tests with lagrichmohamed/morocco-business-kit. Use when working on forms, imports, invoices, payments, TVA declarations, factories or tests for a Moroccan business.
 ---
 
 # Morocco Business Kit
 
 ## When to use this skill
 
-Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), calculates Moroccan TVA, writes a dirham amount in French words, or checks what a Moroccan invoice must show. Do not write your own version of these.
+Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), calculates Moroccan TVA, invoice totals, withholding tax or stamp duty, writes a dirham amount in French words, checks what a Moroccan invoice must show, or makes the TVA deductions file. Do not write your own version of these.
+
+All classes are in `LagrichMohamed\MoroccoBusinessKit`. Amounts are always strings such as `'1250.50'`, never floats, with at most 12 digits before the dot and 2 after it. Anything else throws `InvalidAmount`.
 
 ## Validation
 
@@ -58,7 +60,7 @@ $amount->tva;  // '200.00'
 $amount->ttc;  // '1200.00'
 ```
 
-Pass amounts as strings, never floats. `TvaRate::Reduced` is 10%. The developer chooses the rate: ask when it is not known.
+`TvaRate::Reduced` is 10%. The developer chooses the rate: ask when it is not known.
 
 For another rate, such as the original rate of an older invoice, or 0% for an exempt line, pass a whole number from 0 to 100. Anything else throws `InvalidTvaRate`.
 
@@ -66,6 +68,44 @@ For another rate, such as the original rate of an older invoice, or 0% for an ex
 $amount = Tva::fromHt('1000.00', 14);
 $amount->ttc;  // '1140.00'
 ```
+
+## Invoice totals
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\InvoiceTotals;
+
+$totals = InvoiceTotals::for([
+    ['description' => 'Conseil', 'quantity' => '3', 'price' => '333.33', 'rate' => TvaRate::Standard],
+    ['description' => 'Livres', 'quantity' => '2', 'price' => '50.00', 'rate' => 0],
+]);
+
+$totals->ht;     // also ->tva and ->ttc
+$totals->lines;  // the HT total of each line
+$totals->rates;  // one array per rate, highest first: rate, ht and tva
+```
+
+`quantity` is an integer or a string with up to three decimals. TVA is calculated once per rate. A line without a quantity, price or rate throws `InvalidInvoiceLine`: ask for the rate, never assume one.
+
+## Withholding tax and stamp duty
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\IncomeTaxWithholding;
+use LagrichMohamed\MoroccoBusinessKit\StampDuty;
+use LagrichMohamed\MoroccoBusinessKit\TvaWithholding;
+use LagrichMohamed\MoroccoBusinessKit\Withholding;
+
+$payment = Withholding::for(
+    $totals,                                   // an InvoiceTotals or a Tva
+    incomeTax: IncomeTaxWithholding::Company,  // or Individual, or null
+    tva: TvaWithholding::WithCertificate,      // or WithoutCertificate, or null
+);
+
+$payment->incomeTax;  // also ->tva and ->netToPay
+
+StampDuty::forCash('12000.00');  // '30.00', on the TTC amount received in cash
+```
+
+The package does not decide who must withhold. Ask which cases apply.
 
 ## Amount in words
 
@@ -76,7 +116,7 @@ Dirhams::inWords('1290.50');
 // 'mille deux cent quatre-vingt-dix dirhams et cinquante centimes'
 ```
 
-French only. It returns only the amount, so write the sentence around it, such as "Arrêtée la présente facture à la somme de ...". Pass a string with at most two decimals. Anything else throws `InvalidDirhamsAmount`.
+French only. It returns only the amount, so write the sentence around it, such as "Arrêtée la présente facture à la somme de ...".
 
 ## Missing items on an invoice
 
@@ -105,8 +145,48 @@ The keys are the values of `InvoiceItem`. Any other key throws `UnknownInvoiceIt
 
 The list is not for auto-entrepreneurs or people under the contribution professionnelle unique.
 
+## TVA deductions file
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\PaymentMethod;
+use LagrichMohamed\MoroccoBusinessKit\TvaDeduction;
+use LagrichMohamed\MoroccoBusinessKit\TvaDeductions;
+
+$deductions = TvaDeductions::monthly(taxId: '99900001', year: 2027, month: 1);  // or ::quarterly(..., quarter: 1)
+
+$deductions->add(new TvaDeduction(
+    invoiceNumber: 'F-2027-014',
+    description: 'Fournitures de bureau',
+    ht: '1000.00',
+    tva: '200.00',
+    rate: TvaRate::Standard,
+    supplierName: 'Exemple SARL',
+    supplierTaxId: '99900002',
+    supplierIce: '999000001000075',
+    paymentMethod: PaymentMethod::Transfer,
+    paidOn: new DateTimeImmutable('2027-01-20'),
+    invoicedOn: new DateTimeImmutable('2027-01-05'),
+));
+
+$deductions->errors();        // array of TvaDeductionIssue: line, field, code and message()
+$deductions->warnings();      // same, but the file can still be made
+$deductions->saveZip($path);  // or toXml(). Throws InvalidTvaDeductions when there are errors
+```
+
+Pass the HT and TVA printed on the supplier's invoice, without recalculating them. The file is not yet tested on the Simpl-TVA portal, and the package never sends it.
+
+## Fake numbers for tests
+
+```php
+'ice' => (string) Ice::fake(),
+'rib' => (string) Rib::fake(),  // or Rib::fake(Bank::CihBank)
+```
+
+Use them only in factories and tests.
+
 ## Mistakes to avoid
 
 - **Do not cast an ICE or RIB to an integer.** It loses leading zeros, and the rules reject integers. Store them in string columns.
 - **Do not call a well-formed number "verified".** The check only covers the format and the check key, not whether the company or account exists.
 - **Do not call an invoice "compliant" or "valid".** The check only says which items of the list are missing.
+- **Do not guess a tax rate or a withholding case.** The package calculates, and a person decides which rule applies.

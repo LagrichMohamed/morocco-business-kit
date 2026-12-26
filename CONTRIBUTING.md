@@ -22,7 +22,7 @@ composer analyse
 composer format
 ```
 
-If you change a rule, such as a bank code, a check key, a TVA rate or an invoice item, link to your source.
+If you change a rule, such as a bank code, a check key, a tax rate or an invoice item, link to your source.
 
 ## Change an invoice item
 
@@ -34,3 +34,17 @@ The list lives in one place, so a change in the law should be a small edit:
 The check, the MCP tool and the demo site read the list from there. Then update what describes it: the expected list in `tests/InvoiceItemTest.php` and the table in the README. The tests fail until they match.
 
 Cite the article and the edition of the text you read, such as "CGI 2026, art. 145-III-2°".
+
+## Change a tax rate
+
+| Rate | File |
+| --- | --- |
+| TVA | `src/TvaRate.php` |
+| Withholding tax | `src/IncomeTaxWithholding.php` and `src/TvaWithholding.php` |
+| Stamp duty | `src/StampDuty.php` |
+
+Each one holds its article too. Add a changelog line that names the article and the edition of the code, and update the README.
+
+## Amounts
+
+Read, round and write amounts only with `src/Support/Centimes.php`. Never use floats.
