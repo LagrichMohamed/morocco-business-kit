@@ -2,7 +2,7 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
-## 0.3.0 - Unreleased
+## 0.3.0 - 2026-12-26
 
 Read [UPGRADING](UPGRADING.md) before you update from 0.2.
 
