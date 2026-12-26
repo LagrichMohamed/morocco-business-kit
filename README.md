@@ -158,7 +158,7 @@ The package never makes network requests, so the numbers you check stay in your 
 
 For an ICE:
 
-- Search for it on the official portal, [ice.gov.ma](https://www.ice.gov.ma). You search by hand and type a verification code. We found no public API for it.
+- Go to the official portal, [ice.gov.ma](https://www.ice.gov.ma), and click "Récupérer votre ICE". Type the number in the ICE field, then the verification code. The other fields can stay empty. We found no public API for it.
 - For an important supplier, also ask for the ICE certificate and compare the company name.
 
 For a RIB, we found no public service in Morocco that confirms who owns it:
