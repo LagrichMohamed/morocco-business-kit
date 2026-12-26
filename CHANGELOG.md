@@ -2,7 +2,7 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-12-26
 
 - Accept any whole TVA rate from 0 to 100 in `Tva::fromHt()` and `Tva::fromTtc()`, for older invoices and exempt lines
 - Add `Dirhams::inWords()` to write an amount in French words
