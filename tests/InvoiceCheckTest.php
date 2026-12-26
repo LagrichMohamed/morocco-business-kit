@@ -85,3 +85,25 @@ it('asks for the TVA amount, or for the exemption when the sale is exempt', func
         ->and(InvoiceCheck::for($invoice, tvaExempt: true)->missing())->toBe([InvoiceItem::Exemption])
         ->and(InvoiceCheck::for($exemptInvoice, tvaExempt: true)->missing())->toBe([]);
 });
+
+it('needs a description, a quantity and a price on every line', function (mixed $lines) {
+    expect(InvoiceCheck::for([...completeInvoice(), 'lines' => $lines])->missing())->toBe([InvoiceItem::Lines]);
+})->with([
+    'no lines' => [[]],
+    'text instead of lines' => 'Création de site, 1000.00',
+    'text instead of a line' => [['Création de site, 1000.00']],
+    'no description' => [[['quantity' => 1, 'price' => '1000.00']]],
+    'no quantity' => [[['description' => 'Création de site', 'price' => '1000.00']]],
+    'no price' => [[['description' => 'Création de site', 'quantity' => 1]]],
+    'blank price' => [[['description' => 'Création de site', 'quantity' => 1, 'price' => ' ']]],
+    'second line without a price' => [[
+        ['description' => 'Création de site', 'quantity' => 1, 'price' => '1000.00'],
+        ['description' => 'Hébergement', 'quantity' => 1],
+    ]],
+]);
+
+it('counts a quantity or price of zero as present', function (mixed $zero) {
+    $lines = [['description' => 'Échantillon', 'quantity' => $zero, 'price' => $zero]];
+
+    expect(InvoiceCheck::for([...completeInvoice(), 'lines' => $lines])->isComplete())->toBeTrue();
+})->with([0, '0', '0.00', 0.0]);

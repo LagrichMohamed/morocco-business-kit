@@ -32,7 +32,7 @@ class InvoiceCheck
         return new self(
             missing: array_values(array_filter(
                 $required,
-                fn (InvoiceItem $item) => self::isBlank($invoice[$item->value] ?? null),
+                fn (InvoiceItem $item) => self::isMissing($item, $invoice[$item->value] ?? null),
             )),
         );
     }
@@ -46,6 +46,39 @@ class InvoiceCheck
     public function missing(): array
     {
         return $this->missing;
+    }
+
+    protected static function isMissing(InvoiceItem $item, mixed $value): bool
+    {
+        if ($item === InvoiceItem::Lines) {
+            return ! self::hasCompleteLines($value);
+        }
+
+        return self::isBlank($value);
+    }
+
+    protected static function hasCompleteLines(mixed $lines): bool
+    {
+        if (! is_array($lines) || $lines === []) {
+            return false;
+        }
+
+        return array_filter($lines, self::isCompleteLine(...)) === $lines;
+    }
+
+    protected static function isCompleteLine(mixed $line): bool
+    {
+        if (! is_array($line)) {
+            return false;
+        }
+
+        foreach (['description', 'quantity', 'price'] as $key) {
+            if (self::isBlank($line[$key] ?? null)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     protected static function isBlank(mixed $value): bool
