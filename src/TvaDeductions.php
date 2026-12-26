@@ -96,11 +96,17 @@ class TvaDeductions
             throw CannotSaveZip::notWritable($path);
         }
 
-        $zip->addFromString('releve-deductions.xml', $xml);
+        $zip->addFromString($this->fileName(), $xml);
 
         if (! $zip->close()) {
             throw CannotSaveZip::notWritable($path);
         }
+    }
+
+    /** The tax office recommends a name that shows the company, the declaration and the year. */
+    protected function fileName(): string
+    {
+        return "releve-deductions-{$this->taxId}-{$this->year}-{$this->regime->periodName($this->period)}.xml";
     }
 
     protected function check(): TvaDeductionsCheck

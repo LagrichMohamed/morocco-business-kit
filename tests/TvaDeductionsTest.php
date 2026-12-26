@@ -286,6 +286,23 @@ it('saves a ZIP that holds one XML file', function () {
     unlink($path);
 })->skip(! class_exists(ZipArchive::class), 'Needs ext-zip.');
 
+it('names the XML after the company, the year and the period', function (TvaDeductions $deductions, string $name) {
+    $path = tempnam(sys_get_temp_dir(), 'mbk');
+    $deductions->add(deduction())->saveZip($path);
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+
+    expect($zip->getNameIndex(0))->toBe($name);
+
+    $zip->close();
+    unlink($path);
+})->with([
+    [fn () => TvaDeductions::monthly('99900001', 2027, 1), 'releve-deductions-99900001-2027-01.xml'],
+    [fn () => TvaDeductions::monthly('99900001', 2027, 12), 'releve-deductions-99900001-2027-12.xml'],
+    [fn () => TvaDeductions::quarterly('99900001', 2027, 1), 'releve-deductions-99900001-2027-T1.xml'],
+])->skip(! class_exists(ZipArchive::class), 'Needs ext-zip.');
+
 it('says that ext-zip is missing', function () {
     january(deduction())->saveZip('releve.zip');
 })->throws(CannotSaveZip::class, '"zip"')->skip(class_exists(ZipArchive::class), 'Only without ext-zip.');

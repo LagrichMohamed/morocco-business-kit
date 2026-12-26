@@ -23,4 +23,12 @@ enum TvaRegime: int
             self::Quarterly => $period * 3,
         };
     }
+
+    public function periodName(int $period): string
+    {
+        return match ($this) {
+            self::Monthly => sprintf('%02d', $period),
+            self::Quarterly => "T{$period}",
+        };
+    }
 }
