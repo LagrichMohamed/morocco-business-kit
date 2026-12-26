@@ -1,13 +1,13 @@
 ---
 name: morocco-business-kit-development
-description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, calculate TVA, and write dirham amounts in French words with lagrichmohamed/morocco-business-kit. Use when working on forms, imports or invoices that contain an ICE, a RIB, Moroccan TVA or an amount in words.
+description: Validate Moroccan ICE and RIB numbers, convert a RIB to an IBAN, calculate TVA, write dirham amounts in French words, and find missing items on Moroccan invoices with lagrichmohamed/morocco-business-kit. Use when working on forms, imports or invoices that contain an ICE, a RIB, Moroccan TVA or an amount in words, or when checking what a Moroccan invoice must show.
 ---
 
 # Morocco Business Kit
 
 ## When to use this skill
 
-Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), calculates Moroccan TVA, or writes a dirham amount in French words. Do not write your own version of these.
+Use it when code accepts, stores or displays a Moroccan ICE (company identifier) or RIB (bank account number), calculates Moroccan TVA, writes a dirham amount in French words, or checks what a Moroccan invoice must show. Do not write your own version of these.
 
 ## Validation
 
@@ -78,7 +78,35 @@ Dirhams::inWords('1290.50');
 
 French only. It returns only the amount, so write the sentence around it, such as "Arrêtée la présente facture à la somme de ...". Pass a string with at most two decimals. Anything else throws `InvalidDirhamsAmount`.
 
+## Missing items on an invoice
+
+```php
+use LagrichMohamed\MoroccoBusinessKit\InvoiceCheck;
+use LagrichMohamed\MoroccoBusinessKit\InvoiceItem;
+
+$check = InvoiceCheck::for([
+    'number' => 'F-2027-001',
+    'seller_ice' => '999000001000075',
+    'lines' => [
+        ['description' => 'Création de site', 'quantity' => 1, 'price' => '1000.00'],
+    ],
+    // ...
+], clientIsBusiness: true, tvaExempt: false, sellerInTradeRegister: true);
+
+$check->isComplete();  // true when nothing is missing
+$check->missing();     // array of InvoiceItem
+$check->malformed();   // array of InvoiceItem: an ICE that is present but not well formed
+
+InvoiceItem::SellerTaxId->label();    // in the current locale, or label('fr')
+InvoiceItem::SellerTaxId->article();  // 'CGI, art. 145-III-2°'
+```
+
+The keys are the values of `InvoiceItem`. Any other key throws `UnknownInvoiceItem`. Read the list from `InvoiceItem::cases()` instead of copying it. A badly formed ICE does not make `isComplete()` false, so check `malformed()` too.
+
+The list is not for auto-entrepreneurs or people under the contribution professionnelle unique.
+
 ## Mistakes to avoid
 
 - **Do not cast an ICE or RIB to an integer.** It loses leading zeros, and the rules reject integers. Store them in string columns.
 - **Do not call a well-formed number "verified".** The check only covers the format and the check key, not whether the company or account exists.
+- **Do not call an invoice "compliant" or "valid".** The check only says which items of the list are missing.
