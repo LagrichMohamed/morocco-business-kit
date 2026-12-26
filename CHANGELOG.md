@@ -2,6 +2,11 @@
 
 All notable changes to `morocco-business-kit` will be documented in this file.
 
+## 0.3.1 - 2026-12-26
+
+- Name the XML inside the ZIP of the TVA deductions file after the tax ID, the year and the period, such as `releve-deductions-99900001-2027-01.xml`
+- Explain in the README what the portal does with this file: it needs a draft declaration first, and replaces what is already in it
+
 ## 0.3.0 - 2026-12-26
 
 Read [UPGRADING](UPGRADING.md) before you update from 0.2.
