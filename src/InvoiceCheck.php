@@ -3,6 +3,7 @@
 namespace LagrichMohamed\MoroccoBusinessKit;
 
 use Illuminate\Support\Str;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\UnknownInvoiceItem;
 
 class InvoiceCheck
 {
@@ -22,6 +23,10 @@ class InvoiceCheck
         bool $tvaExempt = false,
         bool $sellerInTradeRegister = true,
     ): self {
+        foreach (array_keys($invoice) as $key) {
+            InvoiceItem::tryFrom($key) ?? throw UnknownInvoiceItem::named($key);
+        }
+
         $required = array_filter(
             InvoiceItem::cases(),
             fn (InvoiceItem $item) => match ($item->condition()) {

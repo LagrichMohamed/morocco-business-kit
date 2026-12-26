@@ -1,5 +1,6 @@
 <?php
 
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\UnknownInvoiceItem;
 use LagrichMohamed\MoroccoBusinessKit\InvoiceCheck;
 use LagrichMohamed\MoroccoBusinessKit\InvoiceItem;
 
@@ -144,3 +145,12 @@ it('checks only the format of ICE numbers', function () {
     expect($check->malformed())->toBe([])
         ->and($check->missing())->toBe([]);
 });
+
+it('names an unknown key instead of reporting a missing item', function (array $unknown, string $key) {
+    expect(fn () => InvoiceCheck::for([...completeInvoice(), ...$unknown]))
+        ->toThrow(UnknownInvoiceItem::class, "\"{$key}\"");
+})->with([
+    'typing mistake' => [['seler_ice' => '999000001000075'], 'seler_ice'],
+    'blank value' => [['seller_address' => null], 'seller_address'],
+    'no key' => [['F-2027-001'], '0'],
+]);
