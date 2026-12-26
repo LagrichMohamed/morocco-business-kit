@@ -52,7 +52,7 @@ class InvoiceCheck
 
     public function isComplete(): bool
     {
-        return $this->missing === [];
+        return $this->missing === [] && $this->malformed === [];
     }
 
     /** @return array<int, InvoiceItem> */

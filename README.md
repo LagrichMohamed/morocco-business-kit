@@ -160,7 +160,7 @@ The three named arguments are optional. The example shows their defaults, which 
 | `payment` | Payment method and reference | CGI, art. 145-III-7° | always |
 
 - An item is missing when it is absent, null, blank or an empty array. `lines` is missing when there is no line, or when a line has no description, quantity or price. Zero counts as present.
-- A badly formed ICE is reported by `malformed()`, not by `missing()`, so `isComplete()` can be true when an ICE has a typo. Check both.
+- `isComplete()` is true when nothing is missing and every ICE on the invoice is well formed. A badly formed ICE is reported by `malformed()`, not by `missing()`.
 - An unknown key throws `UnknownInvoiceItem`, so a typing mistake is not reported as a missing item.
 
 Read [the limits of this list](#an-invoice-with-nothing-missing-is-not-proven-compliant) before you rely on it.

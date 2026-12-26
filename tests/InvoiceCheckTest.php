@@ -113,7 +113,8 @@ it('reports an ICE that is present but not well formed', function (string $key, 
     $check = InvoiceCheck::for([...completeInvoice(), $key => $ice]);
 
     expect($check->malformed())->toBe([InvoiceItem::from($key)])
-        ->and($check->missing())->toBe([]);
+        ->and($check->missing())->toBe([])
+        ->and($check->isComplete())->toBeFalse();
 })->with(['seller_ice', 'client_ice'])->with([
     'wrong key' => '999000001000076',
     '14 digits' => '99900000100007',

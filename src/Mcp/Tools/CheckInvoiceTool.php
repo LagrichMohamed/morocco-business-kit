@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('check-invoice')]
-#[Description('Lists the items that Moroccan law requires and that are missing from an invoice, with the article that asks for each one, and any ICE that is not well formed. Leave out what you cannot read on the invoice: never guess a value. An empty result does not prove that the invoice is compliant. Not for sellers who are auto-entrepreneurs or under the contribution professionnelle unique, because article 145 of the tax code does not apply to them.')]
+#[Description('Lists the items that Moroccan law requires and that are missing from an invoice, with the article that asks for each one, and any ICE that is not well formed. "complete" is true when both lists are empty. Leave out what you cannot read on the invoice: never guess a value. An empty result does not prove that the invoice is compliant. Not for sellers who are auto-entrepreneurs or under the contribution professionnelle unique, because article 145 of the tax code does not apply to them.')]
 #[IsReadOnly]
 class CheckInvoiceTool extends Tool
 {

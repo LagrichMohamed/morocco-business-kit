@@ -93,7 +93,7 @@ $check = InvoiceCheck::for([
     // ...
 ], clientIsBusiness: true, tvaExempt: false, sellerInTradeRegister: true);
 
-$check->isComplete();  // true when nothing is missing
+$check->isComplete();  // true when nothing is missing or malformed
 $check->missing();     // array of InvoiceItem
 $check->malformed();   // array of InvoiceItem: an ICE that is present but not well formed
 
@@ -101,7 +101,7 @@ InvoiceItem::SellerTaxId->label();    // in the current locale, or label('fr')
 InvoiceItem::SellerTaxId->article();  // 'CGI, art. 145-III-2°'
 ```
 
-The keys are the values of `InvoiceItem`. Any other key throws `UnknownInvoiceItem`. Read the list from `InvoiceItem::cases()` instead of copying it. A badly formed ICE does not make `isComplete()` false, so check `malformed()` too.
+The keys are the values of `InvoiceItem`. Any other key throws `UnknownInvoiceItem`. Read the list from `InvoiceItem::cases()` instead of copying it.
 
 The list is not for auto-entrepreneurs or people under the contribution professionnelle unique.
 

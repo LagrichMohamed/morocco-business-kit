@@ -54,6 +54,13 @@ it('returns the missing and badly formed items with their label and article', fu
         ]);
 });
 
+it('does not call an invoice with a badly formed ICE complete', function () {
+    MoroccoBusinessServer::tool(CheckInvoiceTool::class, [...invoiceArguments(), 'client_ice' => '999000001000076'])
+        ->assertStructuredContentPath('complete', false)
+        ->assertStructuredContentPath('missing', [])
+        ->assertStructuredContentPath('malformed.0.item', 'client_ice');
+});
+
 it('applies the conditions', function () {
     $invoice = [
         ...invoiceArguments(),
