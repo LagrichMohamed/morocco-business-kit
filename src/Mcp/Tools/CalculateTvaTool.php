@@ -5,7 +5,7 @@ namespace LagrichMohamed\MoroccoBusinessKit\Mcp\Tools;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
-use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidTvaAmount;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidAmount;
 use LagrichMohamed\MoroccoBusinessKit\Tva;
 use LagrichMohamed\MoroccoBusinessKit\TvaRate;
 use Laravel\Mcp\Request;
@@ -36,7 +36,7 @@ class CalculateTvaTool extends Tool
             $tva = $request->get('from') === 'ht'
                 ? Tva::fromHt($amount, $rate)
                 : Tva::fromTtc($amount, $rate);
-        } catch (InvalidTvaAmount $exception) {
+        } catch (InvalidAmount $exception) {
             return Response::error($exception->getMessage());
         }
 

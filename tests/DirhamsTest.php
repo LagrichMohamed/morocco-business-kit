@@ -1,7 +1,7 @@
 <?php
 
 use LagrichMohamed\MoroccoBusinessKit\Dirhams;
-use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidDirhamsAmount;
+use LagrichMohamed\MoroccoBusinessKit\Exceptions\InvalidAmount;
 
 it('writes an amount in words', function (string $amount, string $words) {
     expect(Dirhams::inWords($amount))->toBe($words);
@@ -37,7 +37,7 @@ it('writes an amount in words', function (string $amount, string $words) {
 ]);
 
 it('rejects invalid amounts', function (string $amount) {
-    expect(fn () => Dirhams::inWords($amount))->toThrow(InvalidDirhamsAmount::class);
+    expect(fn () => Dirhams::inWords($amount))->toThrow(InvalidAmount::class);
 })->with([
     'negative' => '-1.00',
     'three decimals' => '1.005',
