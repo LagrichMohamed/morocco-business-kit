@@ -9,8 +9,13 @@ class Centimes
 {
     public static function parse(string $amount): int
     {
+        return self::tryParse($amount) ?? throw InvalidAmount::notInDirhams();
+    }
+
+    public static function tryParse(string $amount): ?int
+    {
         if (! preg_match('/\A\d{1,12}(\.\d{1,2})?\z/', $amount)) {
-            throw InvalidAmount::notInDirhams();
+            return null;
         }
 
         [$dirhams, $centimes] = [...explode('.', $amount), ''];
