@@ -12,11 +12,21 @@ class InvoiceCheck
     ) {}
 
     /** @param array<string, mixed> $invoice */
-    public static function for(array $invoice): self
-    {
+    public static function for(
+        array $invoice,
+        bool $clientIsBusiness = true,
+        bool $tvaExempt = false,
+        bool $sellerInTradeRegister = true,
+    ): self {
         $required = array_filter(
             InvoiceItem::cases(),
-            fn (InvoiceItem $item) => $item->condition() !== InvoiceCondition::TvaExempt,
+            fn (InvoiceItem $item) => match ($item->condition()) {
+                InvoiceCondition::ClientIsBusiness => $clientIsBusiness,
+                InvoiceCondition::SellerInTradeRegister => $sellerInTradeRegister,
+                InvoiceCondition::TvaCharged => ! $tvaExempt,
+                InvoiceCondition::TvaExempt => $tvaExempt,
+                null => true,
+            },
         );
 
         return new self(

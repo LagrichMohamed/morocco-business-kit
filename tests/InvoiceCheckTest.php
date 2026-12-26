@@ -62,3 +62,26 @@ it('treats blank values as missing', function (mixed $blank) {
 it('counts zero as present', function (mixed $zero) {
     expect(InvoiceCheck::for([...completeInvoice(), 'tva' => $zero])->isComplete())->toBeTrue();
 })->with([0, '0', '0.00']);
+
+it('asks for the client’s ICE only when the client is a business', function () {
+    $invoice = [...completeInvoice(), 'client_ice' => null];
+
+    expect(InvoiceCheck::for($invoice, clientIsBusiness: true)->missing())->toBe([InvoiceItem::ClientIce])
+        ->and(InvoiceCheck::for($invoice, clientIsBusiness: false)->missing())->toBe([]);
+});
+
+it('asks for the trade register only when the seller is in it', function () {
+    $invoice = [...completeInvoice(), 'seller_trade_register' => null];
+
+    expect(InvoiceCheck::for($invoice, sellerInTradeRegister: true)->missing())->toBe([InvoiceItem::SellerTradeRegister])
+        ->and(InvoiceCheck::for($invoice, sellerInTradeRegister: false)->missing())->toBe([]);
+});
+
+it('asks for the TVA amount, or for the exemption when the sale is exempt', function () {
+    $invoice = [...completeInvoice(), 'tva' => null];
+    $exemptInvoice = [...$invoice, 'exemption' => 'Exonérée, art. 91 du CGI'];
+
+    expect(InvoiceCheck::for($invoice, tvaExempt: false)->missing())->toBe([InvoiceItem::Tva])
+        ->and(InvoiceCheck::for($invoice, tvaExempt: true)->missing())->toBe([InvoiceItem::Exemption])
+        ->and(InvoiceCheck::for($exemptInvoice, tvaExempt: true)->missing())->toBe([]);
+});
