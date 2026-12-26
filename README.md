@@ -209,7 +209,10 @@ The three named arguments are optional. The example shows their defaults, which 
 
 Companies that declare TVA send the tax office a list of their supplier invoices, the relevé de déductions. This makes the file to upload on the Simpl-TVA portal.
 
-> **Not proven yet.** Built from the tax office's annex V4.0. Not yet tested on the Simpl-TVA portal.
+> **Not proven yet.** Built from the tax office's specification V2.0 and annex V4.0. Not yet tested on the Simpl-TVA portal. If you have access to it, [please help us test](https://github.com/LagrichMohamed/morocco-business-kit/issues/1).
+
+> [!WARNING]
+> Loading the file on the portal replaces what is already in the draft declaration for that period.
 
 ```php
 $deductions = TvaDeductions::monthly(taxId: '99900001', year: 2027, month: 1);  // or ::quarterly(..., quarter: 1)
@@ -243,7 +246,7 @@ Each error and warning has a `line` (null when it is about the declaration), a `
 - **Errors:** a missing invoice number, description or supplier name, neither an IF nor an ICE for the supplier, a tax ID that is not only digits, a character that XML forbids, or an invalid amount, rate, prorata, year, month or quarter
 - **Warnings:** a missing or badly formed ICE, a missing IF, a TVA more than 1 dirham away from HT × rate, two lines with the same supplier, invoice number, rate and payment date, or a payment before the invoice date or after the end of the period
 
-`saveZip()` needs the `zip` extension of PHP. [Read what this file does not cover.](#the-tva-deductions-file)
+`saveZip()` needs the `zip` extension of PHP. The XML inside the ZIP is named after the tax ID, the year and the period, such as `releve-deductions-99900001-2027-01.xml` or `releve-deductions-99900001-2027-T1.xml`. [Read what this file does not cover.](#the-tva-deductions-file)
 
 ### Fake numbers for tests
 
@@ -363,13 +366,16 @@ The list follows the 2026 edition of the CGI. The 2027 finance law is reported t
 
 ### The TVA deductions file
 
-- **You send it.** The package never sends the file. Upload it, check the draft on the portal, and submit it there.
-- **Open questions.** We do not know whether the portal limits the number of lines, or the exact size limit of the file.
+- **You send it.** The package never sends the file. Upload it, then check, sign and submit the declaration on the portal.
+- **Create the draft first.** The portal refuses the file when there is no draft TVA declaration for the same tax ID and period. The file replaces what is already in that draft.
+- **Your own tax ID.** The portal refuses a file with a tax ID that is not the declaring company's.
+- **Size limit.** The file can be up to 1 MB as a ZIP and 150 MB as XML. The package does not check this. The specification mentions no limit on the number of lines.
+- **No prorata means 100%.** The portal uses 100% for a line without a prorata.
 - **No negative amounts.** We could not confirm how credit notes are written in this file.
 - **Monthly and quarterly only.** The declarations for stopping or selling a business (regimes 3 and 4) are left out.
 - **A badly formed ICE is only a warning,** because the annex accepts any text, and the tax office's own sample holds an ICE of 12 digits.
 
-If you load a file from this package on the portal, please [tell us](https://github.com/LagrichMohamed/morocco-business-kit/issues) whether it was accepted, without sharing the file.
+If you load a file from this package on the portal, please [tell us whether it was accepted](https://github.com/LagrichMohamed/morocco-business-kit/issues/1), without sharing the file.
 
 ### Rounding
 
@@ -390,7 +396,7 @@ We found no official text for the ICE and RIB check keys, nor an official list o
 - RIB structure: [infopratique.ma](https://infopratique.ma/banques/rib-iban/)
 - Bank codes: [mparsio.com](https://mparsio.com/outils/code-banque) and [Coda's payment documentation](https://docs.coda.co/payout/integration-guides/api-reference/initiate-a-payout-request/country-details/morocco). Only codes that are in both lists are included, without the banks that closed
 - Invoice items, withholding tax and stamp duty: articles 19, 73, 117, 145, 198 ter, 247 and 252 of the 2026 Code général des impôts, published on [tax.gov.ma](https://www.tax.gov.ma), and article 49 of the Code de commerce, read through a summary of the text on [adala.justice.gov.ma](https://adala.justice.gov.ma)
-- TVA deductions file: the tax office's annex V4.0 and sample V2.0 for Simpl-TVA
+- TVA deductions file: the tax office's documents for Simpl-TVA: the specification (cahier des charges EDI, relevé des déductions) V2.0 of 30 November 2017, annex 1 V4.0 and the sample file V2.0
 - TVA rates: [expertisecomptable.ma](https://www.expertisecomptable.ma/guides/tva-maroc-2026/)
 
 If you know of an official source, please open an issue.

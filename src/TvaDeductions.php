@@ -11,7 +11,8 @@ use LagrichMohamed\MoroccoBusinessKit\Support\TvaRegime;
 use ZipArchive;
 
 /**
- * Built from the tax office's annex V4.0. Not yet tested on the Simpl-TVA portal.
+ * Built from the tax office's specification V2.0 and annex V4.0. Not yet tested on the Simpl-TVA portal.
+ * Loading the file there replaces what is already in the draft declaration for that period.
  */
 class TvaDeductions
 {

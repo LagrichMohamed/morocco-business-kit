@@ -173,7 +173,7 @@ $deductions->warnings();      // same, but the file can still be made
 $deductions->saveZip($path);  // or toXml(). Throws InvalidTvaDeductions when there are errors
 ```
 
-Pass the HT and TVA printed on the supplier's invoice, without recalculating them. The file is not yet tested on the Simpl-TVA portal, and the package never sends it.
+Pass the HT and TVA printed on the supplier's invoice, without recalculating them. The file is not yet tested on the Simpl-TVA portal, and the package never sends it. Tell users that loading it replaces what is already in the draft declaration for that period, and that the draft must exist first.
 
 ## Fake numbers for tests
 
