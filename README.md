@@ -10,6 +10,8 @@
 
 Laravel validation, invoicing and tax helpers for Moroccan businesses, built for Moroccan developers.
 
+Try it in the browser: [live demo](https://morocco-business-kit.lagrichmohamed.dev).
+
 | You need to | Use |
 | --- | --- |
 | Validate an [ICE or a RIB](#validate-an-ice-or-a-rib), with messages in French, Arabic and English | `IceRule`, `RibRule` |
